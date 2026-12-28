@@ -10,7 +10,7 @@ Ce projet est son site et sa plateforme de formation en ligne.
 
 ## À quoi ça sert ?
 
-En Haïti, beaucoup de personnes ont un téléphone, mais pas d'ordinateur ni de centre de formation près de chez elles. Ayiti Digital veut leur permettre d'apprendre un savoir-faire utile là où elles sont, à leur rythme et selon leurs moyens.
+En Haïti, beaucoup de personnes ont un téléphone, mais pas  de centre de formation près de chez elles. Ayiti Digital veut leur permettre d'apprendre un savoir-faire utile là où elles sont, à leur rythme et selon leurs moyens.
 
 La plateforme est conçue pour :
 
