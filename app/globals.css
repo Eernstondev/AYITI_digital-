@@ -153,17 +153,16 @@
 @utility cover-out {
   animation: cover-out 0.65s 0.05s cubic-bezier(0.7, 0, 0.2, 1) both;
 }
-/* Certificat : une page A4 en largeur, sans le reste du site. */
+/* Certificat : une page aux proportions du modèle, sans le reste du site. */
 @page certificate {
-  size: A4 landscape;
+  size: 297mm 198mm;
   margin: 0;
 }
 @media print {
   .certificate {
     page: certificate;
     width: 297mm;
-    height: 209mm;
-    border: 0;
+    height: 197.5mm;
     print-color-adjust: exact;
   }
   body:has([data-certificate]) :is(header, footer) {
