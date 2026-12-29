@@ -1,21 +1,19 @@
 import { DemoForm } from "@/components/forms/demo-form";
-import { Field } from "@/components/forms/field";
 import { PageIntro } from "@/components/layout/page-intro";
 import { getLang, getMessages } from "@/lib/i18n";
 
 export default async function ContactPage({ params }: PageProps<"/[lang]/contact">) {
-  const m = getMessages(await getLang(params));
+  const t = getMessages(await getLang(params)).contact;
+  const line = "flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4";
   return (
     <>
-      <PageIntro title={m.contact.title} text={m.contact.text} />
-      <div className="wrap pt-16 pb-28">
-        <div className="max-w-xl">
-          <DemoForm submit={m.contact.submit} done={m.contact.done}>
-            <Field label={m.auth.firstName} name="name" autoComplete="name" required />
-            <Field label={m.auth.email} name="email" type="email" autoComplete="email" required />
-            <label className="flex flex-col gap-1.5 font-medium">{m.contact.message}
-              <textarea name="message" required rows={6} className="field h-auto py-3 font-normal" />
-            </label>
+      <PageIntro title={t.title} text={t.text} />
+      <div className="inset pt-12 pb-20 sm:pt-16 sm:pb-28">
+        <div className="max-w-[44rem] font-serif text-xl sm:text-2xl">
+          <DemoForm submit={t.submit} done={t.done}>
+            <label className={line}><span className="shrink-0">{t.name}</span><input name="name" autoComplete="name" required className="field sm:text-xl" /></label>
+            <label className={line}><span className="shrink-0">{t.email}</span><input name="email" type="email" autoComplete="email" required className="field sm:text-xl" /></label>
+            <label className="flex flex-col gap-2">{t.message}<textarea name="message" required rows={6} className="field h-auto py-3 sm:text-xl" /></label>
           </DemoForm>
         </div>
       </div>

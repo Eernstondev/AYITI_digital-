@@ -18,28 +18,24 @@ export default async function CatalogPage({ params, searchParams }: PageProps<"/
 
   return (
     <>
-    <div className="bg-soft">
-      <div className="wrap py-16 lg:py-20">
-      <h1 className="title mb-10">{t.title}</h1>
-      <CatalogFilters filters={filters} t={t} categories={m.categories} levels={m.levels} languages={m.languages} />
-      </div>
-    </div>
-    <div className="wrap pb-28">
-      <p role="status" className="mt-10 mb-4 text-body">{total} {total > 1 ? t.results : t.result}</p>
+    <h1 className="wrap title pt-10 sm:pt-20">{t.title}</h1>
+    <CatalogFilters filters={filters} t={t} example={m.home.examples[0]} categories={m.categories} levels={m.levels} languages={m.languages} />
+    <div className="inset pb-20 sm:pb-28">
+      <p role="status" className="mt-12 mb-8 font-serif text-xl text-body sm:mt-16">{total} {total > 1 ? t.results : t.result}</p>
       {total === 0 ? (
-        <p className="py-8 text-lg">{t.empty} <Link href={`/${lang}/formations`} className="link">{t.clear}</Link></p>
+        <p className="letter">{t.empty} <Link href={`/${lang}/formations`} className="link">{t.clear}</Link></p>
       ) : (
         <CourseList courses={courses} lang={lang} m={m} as="h2" />
       )}
       {pages > 1 && (
-        <nav aria-label={t.pagination} className="mt-8 flex gap-1">
+        <nav aria-label={t.pagination} className="mt-12 flex gap-1">
           {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
             <Link key={n} href={pageHref(n)} aria-current={n === page ? "page" : undefined}
-              className="grid size-11 place-items-center rounded-md text-body hover:text-brand aria-[current=page]:bg-brand aria-[current=page]:text-white">{n}</Link>
+              className="grid size-11 place-items-center text-lg text-body hover:text-brand aria-[current=page]:bg-brand aria-[current=page]:text-white">{n}</Link>
           ))}
         </nav>
       )}
-      <p className="mt-8 text-sm text-body">{m.demo.banner}</p>
+      <p className="mt-10 text-sm text-body">{m.demo.banner}</p>
     </div>
     </>
   );

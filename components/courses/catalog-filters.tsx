@@ -1,5 +1,6 @@
 "use client";
 
+import { Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { categories as categoryList } from "@/lib/demo/taxonomy";
@@ -9,13 +10,14 @@ import type { Filters } from "@/lib/types";
 type Props = {
   filters: Filters;
   t: Messages["catalog"];
+  example: string;
   categories: Messages["categories"];
   levels: Messages["levels"];
   languages: Messages["languages"];
 };
 type Select = { name: "category" | "price" | "level" | "language" | "sort"; label: string; first: string; options: string[][] };
 
-export function CatalogFilters({ filters, t, categories, levels, languages }: Props) {
+export function CatalogFilters({ filters, t, example, categories, levels, languages }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -41,8 +43,8 @@ export function CatalogFilters({ filters, t, categories, levels, languages }: Pr
     { name: "sort", label: t.sort, first: t.byPopularity, options: [["recent", t.byDate]] },
   ];
   const field = ({ name, label, first, options }: Select) => (
-    <label key={name} className="flex flex-col gap-1.5 text-sm">{label}
-      <select name={name} key={filters[name]} defaultValue={filters[name]} className="field">
+    <label key={name} className="flex items-baseline gap-2.5">{label}
+      <select name={name} key={filters[name]} defaultValue={filters[name]} className="min-h-11 max-w-full min-w-0 cursor-pointer field-sizing-content bg-transparent font-bold text-brand">
         <option value="">{first}</option>
         {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
       </select>
@@ -50,22 +52,24 @@ export function CatalogFilters({ filters, t, categories, levels, languages }: Pr
   );
 
   return (
-    <form action={pathname} onSubmit={(e) => { e.preventDefault(); apply(e.currentTarget); }}
+    <form action={pathname} className="mt-8 sm:mt-10" onSubmit={(e) => { e.preventDefault(); apply(e.currentTarget); }}
       onChange={(e) => {
         const form = e.currentTarget;
         clearTimeout(timer.current);
         timer.current = setTimeout(() => apply(form), (e.target as HTMLElement).tagName === "INPUT" ? 400 : 0);
       }}>
-      <div className="grid gap-4 md:grid-cols-[2fr_1fr_1fr]">
-        <label className="flex flex-col gap-1.5 text-sm">{t.search}
-          <input ref={search} type="search" name="q" defaultValue={filters.q} placeholder={t.placeholder} className="field" />
-        </label>
-        {main.map(field)}
+      <div className="bar flex text-[11vw] has-[input:focus-visible]:bg-ink sm:text-[clamp(2.6rem,6vw,5rem)]">
+        <input ref={search} type="search" name="q" defaultValue={filters.q} placeholder={example} aria-label={t.search} autoComplete="off" enterKeyHint="search"
+          className="h-[1.9em] min-w-0 flex-1 bg-transparent px-[0.35em] font-bold tracking-[-0.045em] caret-white outline-none placeholder:text-white/75" />
+        <button aria-label={t.search} className="grid w-[1.9em] shrink-0 cursor-pointer place-items-center bg-ink transition-colors hover:bg-neutral-700 active:bg-neutral-700"><Search aria-hidden className="size-[0.55em]" /></button>
       </div>
-      <details open={Boolean(filters.level || filters.language || filters.sort)} className="mt-4">
-        <summary className="link inline-block py-2">{t.more}</summary>
-        <div className="mt-2 grid gap-4 md:grid-cols-3">{more.map(field)}</div>
-      </details>
+      <div className="inset mt-6 text-lg">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-10">{main.map(field)}</div>
+        <details open={Boolean(filters.level || filters.language || filters.sort)}>
+          <summary className="inline-flex min-h-11 items-center text-body transition-colors hover:text-brand">{t.more}</summary>
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-10">{more.map(field)}</div>
+        </details>
+      </div>
     </form>
   );
 }

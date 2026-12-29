@@ -11,10 +11,10 @@ export function DemoForm({ children, submit, done, next }: Props) {
   return (
     <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="flex flex-col gap-5">
       {children}
-      <button className="btn min-h-12">{submit}</button>
+      <button className="btn min-h-14 font-sans text-lg">{submit}</button>
       <div role="status">
         {sent && (
-          <p className="flex flex-col items-start gap-2 bg-soft p-4 text-ink">
+          <p className="flex flex-col items-start gap-2 bg-soft p-5 font-sans text-base text-ink">
             {done}
             {next && <Link href={next.href} className="font-semibold text-brand hover:text-ink">{next.label}</Link>}
           </p>

@@ -1,10 +1,8 @@
-export function PageIntro({ title, text }: { title: string; text: string }) {
+export function PageIntro({ title, text }: { title: string; text?: string }) {
   return (
-    <div className="bg-soft">
-      <div className="wrap py-16 lg:py-24">
-        <h1 className="title max-w-4xl">{title}</h1>
-        <p className="mt-6 max-w-2xl text-xl leading-relaxed text-body">{text}</p>
-      </div>
+    <div className="pt-10 sm:pt-20">
+      <h1 className="wrap title">{title}</h1>
+      {text && <div className="inset mt-8 sm:mt-10"><p className="letter">{text}</p></div>}
     </div>
   );
 }

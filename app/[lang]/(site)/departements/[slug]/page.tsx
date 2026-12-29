@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CourseList } from "@/components/courses/course-list";
 import { PageIntro } from "@/components/layout/page-intro";
+import { RedBar } from "@/components/layout/red-bar";
 import { getCourse } from "@/lib/courses";
 import { departments } from "@/lib/demo/taxonomy";
 import { getLang, getMessages } from "@/lib/i18n";
@@ -35,22 +35,19 @@ export default async function DepartmentPage({ params }: Props) {
   return (
     <>
       <PageIntro title={department.name} text={item.intro} />
-      <div className="wrap pt-12 lg:pt-16">
-        <dl>
-          {item.work.map((w) => (
-            <div key={w.title} className="grid gap-1.5 py-6 md:grid-cols-[1fr_1.6fr] md:gap-12">
-              <dt className="font-head text-xl font-medium tracking-tight">{w.title}</dt>
-              <dd className="text-lg leading-relaxed text-body">{w.text}</dd>
-            </div>
-          ))}
-        </dl>
-        <section className="pt-24">
-          <h2 className="mb-10 text-3xl">{t.courses}</h2>
+      <div className="inset pt-10 sm:pt-14">
+        <div className="letter flex flex-col gap-[1em]">
+          {item.work.map((w) => <p key={w.title}><strong className="font-semibold">{w.title}.</strong> {w.text}</p>)}
+        </div>
+        <section className="py-16 sm:py-24">
+          <span aria-hidden className="mark" />
+          <h2 className="mt-8 mb-8 text-2xl sm:text-3xl">{t.courses}</h2>
           <CourseList courses={courses} lang={lang} m={m} />
-          <p className="mt-6 text-sm text-body">{m.demo.banner}</p>
+          <p className="mt-8 text-sm text-body">{m.demo.banner}</p>
         </section>
-        <p className="py-24 text-body">{t.next}<br /><Link href={`/${lang}/departements/${next.slug}`} className="link mt-1 inline-block font-head text-2xl font-medium tracking-tight">{next.name}</Link></p>
       </div>
+      <RedBar href={`/${lang}/departements/${next.slug}`} label={t.next} text={next.name} />
+      <div className="h-16 sm:h-24" />
     </>
   );
 }

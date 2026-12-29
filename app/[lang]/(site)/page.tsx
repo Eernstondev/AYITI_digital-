@@ -21,13 +21,14 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <p className="mx-6 mt-7 max-w-sm text-lg leading-relaxed text-body sm:mt-8 sm:ml-[18vw]">{t.text}</p>
       </form>
 
-      <section className="px-6 pb-16 sm:pl-[18vw] lg:pb-28">
-        <div className="max-w-[36rem] font-serif text-xl leading-[1.6] sm:text-2xl sm:leading-[1.65]">
+      <section className="inset pb-16 lg:pb-28">
+        <div className="letter">
           <p className="mb-[0.8em] text-[2.1rem] leading-tight sm:mb-[1em] sm:text-2xl"><Greeting morning={t.morning} evening={t.evening} /></p>
           {t.letter.map((p) => <p key={p} className="mb-[1em]">{p}</p>)}
           <p className="mt-10 leading-snug"><strong className="font-semibold">Elien Ernston</strong><br /><span className="text-body">{t.founder}</span></p>
           <h2 className="sr-only">{m.nav.departments}</h2>
-          <p className="mt-16 sm:mt-20">{t.ps}</p>
+          <span aria-hidden className="mark mt-16 sm:mt-20" />
+          <p className="mt-8">{t.ps}</p>
           <ul className="mt-4">
             {departments.map(({ slug, name }) => (
               <li key={slug} className="group relative py-1.5">
