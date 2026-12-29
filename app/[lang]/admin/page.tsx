@@ -16,10 +16,18 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
 export default async function AdminHome({ params }: PageProps<"/[lang]/admin">) {
   const base = `/${await getLang(params)}/admin`;
   const db = await requireStaff();
-  const [{ data, error }, profile] = await Promise.all([db.rpc("admin_overview"), getProfile()]);
+  const [{ data, error }, profile, messages, submitted] = await Promise.all([
+    db.rpc("admin_overview"),
+    getProfile(),
+    db.from("contact_messages").select("id", { count: "exact", head: true }).is("handled_at", null),
+    db.from("courses").select("id, title").not("submitted_at", "is", null).eq("is_published", false),
+  ]);
   if (error) throw new Error(error.message);
   const { sales, ...o } = data as Overview;
+  const unread = messages.count ?? 0;
   const todo = [
+    unread > 0 && { href: "/messages", strong: plural(unread, "message", "messages"), text: "à traiter." },
+    ...(submitted.data ?? []).map((course) => ({ href: `/formations/${course.id}`, strong: course.title, text: "attend votre accord pour être publiée." })),
     o.waiting > 0 && { href: "/paiements", strong: plural(o.waiting, "paiement", "paiements"), text: "à vérifier." },
     o.empty > 0 && { href: "/formations", strong: plural(o.empty, "formation publiée", "formations publiées"), text: "sans leçon, donc pas encore en vente." },
     o.drafts > 0 && { href: "/formations?vue=brouillons", strong: plural(o.drafts, "brouillon", "brouillons"), text: "à finir ou à publier." },

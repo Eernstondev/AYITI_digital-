@@ -265,6 +265,12 @@ export async function setAccess(user: string, course: string, open: boolean): Pr
   return act((db) => db.rpc("set_access", { p_user: user, p_course: course, p_open: open === true }), { P0002: "Cette formation a été payée : elle ne peut pas être retirée." });
 }
 
+// ---------- Messages
+
+export async function handleMessage(id: string, done: boolean): Promise<Result> {
+  return act((db) => db.from("contact_messages").update({ handled_at: done === true ? new Date().toISOString() : null }).eq("id", id).select("id").single());
+}
+
 // ---------- Certificats
 
 export async function revokeCertificate(number: string): Promise<Result> {
