@@ -18,6 +18,8 @@ export const en: Messages = {
       "We are preparing the courses in French and Creole. You will always see the price before you sign up. And your certificate will carry a number that an employer can check.",
       "We open in 2027. Until then, look at what we are preparing and tell us what is missing.",
     ],
+    ps: "P.S. Ayiti Digital is also six departments. Pick a name to find out more.",
+    teams: { "academy": "prepares the courses.", "developers": "builds websites and apps.", "ai-lab": "explores artificial intelligence.", "innovation": "tests ideas in the field.", "creative": "draws and tells stories.", "community": "brings everyone together." },
   },
   about: {
     title: "Knowledge has no borders.",

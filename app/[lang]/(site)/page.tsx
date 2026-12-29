@@ -21,24 +21,21 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <p className="mx-6 mt-7 max-w-sm text-lg leading-relaxed text-body sm:mt-8 sm:ml-[18vw]">{t.text}</p>
       </form>
 
-      <section className="px-6 pb-24 sm:pl-[18vw] lg:pb-44">
+      <section className="px-6 pb-16 sm:pl-[18vw] lg:pb-28">
         <div className="max-w-[36rem] font-serif text-xl leading-[1.6] sm:text-2xl sm:leading-[1.65]">
           <p className="mb-[0.8em] text-[2.1rem] leading-tight sm:mb-[1em] sm:text-2xl"><Greeting morning={t.morning} evening={t.evening} /></p>
           {t.letter.map((p) => <p key={p} className="mb-[1em]">{p}</p>)}
           <p className="mt-10 leading-snug"><strong className="font-semibold">Elien Ernston</strong><br /><span className="text-body">{t.founder}</span></p>
+          <h2 className="sr-only">{m.nav.departments}</h2>
+          <p className="mt-16 sm:mt-20">{t.ps}</p>
+          <ul className="mt-4">
+            {departments.map(({ slug, name }) => (
+              <li key={slug} className="group relative py-1.5">
+                <Link href={`/${lang}/departements/${slug}`} className="font-semibold text-brand transition-colors group-hover:text-ink after:absolute after:inset-0">{name}</Link> {t.teams[slug]}
+              </li>
+            ))}
+          </ul>
         </div>
-      </section>
-
-      <section className="bg-soft px-6 py-14 sm:pl-[18vw] lg:py-20">
-        <h2 className="text-2xl">{m.nav.departments}</h2>
-        <ul className="mt-6 grid max-w-4xl gap-x-10 gap-y-2 sm:grid-cols-2 sm:gap-y-6 lg:grid-cols-3">
-          {departments.map(({ slug, name }) => (
-            <li key={slug} className="group relative py-2">
-              <Link href={`/${lang}/departements/${slug}`} className="text-lg font-bold tracking-[-0.02em] transition-colors group-hover:text-brand after:absolute after:inset-0">{name}</Link>
-              <p className="text-body">{m.departments.items[slug].short}</p>
-            </li>
-          ))}
-        </ul>
       </section>
     </>
   );

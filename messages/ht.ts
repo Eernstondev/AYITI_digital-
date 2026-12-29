@@ -18,6 +18,8 @@ export const ht: Messages = {
       "N ap prepare kou yo an franse ak an kreyòl. W ap toujou wè pri a anvan ou enskri. Epi sètifika ou ap gen yon nimewo yon patwon ap ka verifye.",
       "N ap louvri an 2027. Pandan w ap tann, gade sa n ap prepare epi di nou sa ki manke ou.",
     ],
+    ps: "P.S. Ayiti Digital se sis depatman tou. Chwazi yon non pou ou konn plis.",
+    teams: { "academy": "prepare kou yo.", "developers": "kreye sit ak aplikasyon.", "ai-lab": "eksplore entèlijans atifisyèl.", "innovation": "teste lide sou teren an.", "creative": "desine epi rakonte.", "community": "reyini tout moun." },
   },
   about: {
     title: "Konesans pa gen fwontyè.",

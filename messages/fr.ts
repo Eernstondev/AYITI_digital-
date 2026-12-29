@@ -16,6 +16,8 @@ export const fr = {
       "Nous préparons les cours en français et en créole. Vous verrez toujours le prix avant de vous inscrire. Et votre certificat portera un numéro qu’un employeur pourra vérifier.",
       "Nous ouvrons en 2027. D’ici là, regardez ce que nous préparons et dites-nous ce qui vous manque.",
     ],
+    ps: "P.-S. Ayiti Digital, c’est aussi six départements. Choisissez un nom pour en savoir plus.",
+    teams: { "academy": "prépare les cours.", "developers": "crée des sites et des applications.", "ai-lab": "explore l’intelligence artificielle.", "innovation": "teste les idées sur le terrain.", "creative": "dessine et raconte.", "community": "réunit tout le monde." },
   },
   about: {
     title: "Le savoir n'a pas de frontières.",
