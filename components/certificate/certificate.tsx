@@ -48,6 +48,7 @@ export function Certificate({ t, name, course, date, number, duration, level, ad
       <text x="400" y="864" fontSize="23" fontWeight="700">Elien Ernston</text>
       <text x="400" y="891" fontSize="19.5">{t.founder}</text>
       <text x="400" y="916" fontSize="19.5">AYITI DIGITAL</text>
+      <text x="1114" y="815" fontSize="46" fontFamily="Playball">AD Academy</text>
       <text x="1114" y="864" fontSize="20" fontWeight="700">{t.direction}</text>
       <text x="1114" y="890" fontSize="18.5">AYITI DIGITAL Academy</text>
       <path id="devise" d="M713 852A56 56 0 0 0 821 852" fill="none" />
