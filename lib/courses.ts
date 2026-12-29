@@ -19,8 +19,11 @@ export function readFilters(params: Record<string, string | string[] | undefined
   };
 }
 
+// « l'anglais » ou « la comptabilité » : l'article ne compte pas dans la recherche.
+const ARTICLES = new Set(["l", "d", "le", "la", "les", "un", "une", "des", "du", "de", "the", "a"]);
+
 export function findCourses(f: Filters) {
-  const words = plain(f.q).split(/\s+/).filter(Boolean);
+  const words = plain(f.q).split(/[\s'’]+/).filter((w) => w && !ARTICLES.has(w));
   const priceOk = (c: Course) =>
     !f.price || (f.price === "free" ? c.price === 0 : f.price === "paid" ? c.price > 0 : c.price <= Number(f.price));
   const found = demoCourses

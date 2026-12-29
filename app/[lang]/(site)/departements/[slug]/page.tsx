@@ -36,9 +36,9 @@ export default async function DepartmentPage({ params }: Props) {
     <>
       <PageIntro title={department.name} text={item.intro} />
       <div className="wrap pt-12 lg:pt-16">
-        <dl className="border-b border-line *:first:border-0">
+        <dl>
           {item.work.map((w) => (
-            <div key={w.title} className="grid gap-1.5 border-t border-line py-8 md:grid-cols-[1fr_1.6fr] md:gap-12">
+            <div key={w.title} className="grid gap-1.5 py-6 md:grid-cols-[1fr_1.6fr] md:gap-12">
               <dt className="font-head text-xl font-medium tracking-tight">{w.title}</dt>
               <dd className="text-lg leading-relaxed text-body">{w.text}</dd>
             </div>

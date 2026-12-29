@@ -6,9 +6,9 @@ import type { Course } from "@/lib/types";
 /** Liste de formations : toute la ligne est cliquable, sans bouton. */
 export function CourseList({ courses, lang, m, as: Title = "h3" }: { courses: Course[]; lang: Lang; m: Messages; as?: "h2" | "h3" }) {
   return (
-    <ul className="border-b border-line">
+    <ul className="-mx-4">
       {courses.map((c) => (
-        <li key={c.slug} className="group relative flex flex-col gap-1 border-t border-line py-6 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+        <li key={c.slug} className="group relative flex flex-col gap-1 rounded-md px-4 py-5 transition-colors hover:bg-soft sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
           <Title className="text-xl sm:text-2xl">
             <Link href={`/${lang}/formations/${c.slug}`} className="transition-colors group-hover:text-brand after:absolute after:inset-0">{c.title}</Link>
           </Title>

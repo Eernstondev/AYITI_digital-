@@ -5,7 +5,7 @@ import { LangSwitch } from "./lang-switch";
 import { Logo } from "./logo";
 
 export function Footer({ lang, m }: { lang: Lang; m: Messages }) {
-  const linkClass = "inline-flex min-h-11 items-center hover:underline underline-offset-8";
+  const linkClass = "inline-flex min-h-11 items-center transition-colors hover:text-red-400";
   const pages = [["formations", m.nav.courses], ["departements", m.nav.departments], ["a-propos", m.nav.about], ["contact", m.nav.contact]];
   return (
     <footer className="bg-ink text-white [&_:focus-visible]:outline-white">

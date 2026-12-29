@@ -8,7 +8,16 @@ export const fr = {
   categories: { technologie: "Technologie", business: "Business", design: "Design", langues: "Langues", sciences: "Sciences", metiers: "Métiers pratiques", leadership: "Leadership" },
   levels: { beginner: "Débutant", intermediate: "Intermédiaire", advanced: "Avancé" },
   languages: { fr: "Français", ht: "Créole haïtien", en: "Anglais" },
-  home: { title: "Votre avenir commence par un apprentissage.", text: "Des formations en français et en créole, à suivre depuis votre téléphone, à votre rythme.", search: "Que voulez-vous apprendre ?", about: "Une institution haïtienne pour apprendre, créer et avancer.", aboutText: "Ayiti Digital réunit six départements autour d'une idée simple : donner à chacun les moyens d'acquérir des compétences utiles, sans quitter sa ville ni son travail.", founder: "Fondateur", aboutLink: "Lire notre mission", promises: [{ title: "Des prix clairs", text: "Le prix est affiché sur chaque formation, avant l'inscription." }, { title: "Des certificats vérifiables", text: "Chaque certificat portera un numéro qu'un employeur peut contrôler en ligne." }, { title: "Votre langue", text: "Le site existe en français, en créole et en anglais." }] },
+  home: {
+    start: "Je veux apprendre", example: "l’anglais", text: "Des formations en français et en créole, à suivre depuis votre téléphone, à votre rythme.", founder: "Fondateur",
+    letter: [
+      "Bonjour,",
+      "Presque tout le monde a un téléphone dans la main. Ayiti Digital est né de cette idée : ce téléphone peut aussi servir à apprendre un métier, une langue ou l’informatique, sans quitter sa ville ni son travail.",
+      "Nous préparons les cours en français et en créole. Vous verrez toujours le prix avant de vous inscrire. Et votre certificat portera un numéro qu’un employeur pourra vérifier.",
+      "Nous ouvrons en 2027. D’ici là, regardez ce que nous préparons et dites-nous ce qui vous manque.",
+    ],
+    teams: { "academy": "prépare les cours.", "developers": "construit des sites et des applications.", "ai-lab": "explore l’intelligence artificielle.", "innovation": "teste les idées sur le terrain.", "creative": "dessine et raconte.", "community": "réunit tout le monde." },
+  },
   about: {
     title: "Le savoir n'a pas de frontières.",
     text: "AYITI DIGITAL est une organisation haïtienne d'éducation, de technologie et d'innovation, fondée par Elien Ernston.",

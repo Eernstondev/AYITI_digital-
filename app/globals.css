@@ -4,7 +4,8 @@
 
 @theme {
   --font-sans: "Libre Franklin Variable", Arial, sans-serif;
-  --font-head: "Source Serif 4 Variable", Georgia, serif;
+  --font-head: var(--font-sans);
+  --font-serif: "Source Serif 4 Variable", Georgia, serif;
   --color-ink: #000000;
   --color-brand: #b5121b;
   --color-soft: #f3f3f3;
@@ -18,10 +19,7 @@
     @apply bg-white font-sans text-ink antialiased;
   }
   h1, h2, h3 {
-    @apply font-head font-semibold tracking-[-0.01em] text-balance;
-  }
-  h1 {
-    @apply tracking-[-0.02em];
+    @apply font-head font-bold tracking-[-0.03em] text-balance;
   }
   :focus-visible {
     outline: 3px solid var(--color-brand);
@@ -50,7 +48,7 @@
   @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-md border border-ink bg-white px-8 font-medium text-ink transition-colors hover:bg-soft;
 }
 @utility link {
-  @apply text-brand underline decoration-brand/30 underline-offset-8 transition-colors hover:decoration-brand;
+  @apply font-medium text-brand transition-colors hover:text-ink;
 }
 @utility field {
   @apply h-12 w-full rounded-md border border-[#8a8a8a] bg-white px-3.5 text-base text-ink;

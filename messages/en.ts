@@ -10,7 +10,16 @@ export const en: Messages = {
   categories: { technologie: "Technology", business: "Business", design: "Design", langues: "Languages", sciences: "Sciences", metiers: "Practical trades", leadership: "Leadership" },
   levels: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" },
   languages: { fr: "French", ht: "Haitian Creole", en: "English" },
-  home: { title: "Your future starts with learning.", text: "Courses in French and Creole that you can follow on your phone, at your own pace.", search: "What do you want to learn?", about: "A Haitian institution for learning, creating and moving forward.", aboutText: "Ayiti Digital brings six departments together around a simple idea: giving everyone the means to gain useful skills without leaving their town or their job.", founder: "Founder", aboutLink: "Read our mission", promises: [{ title: "Clear prices", text: "The price is shown on every course, before you sign up." }, { title: "Verifiable certificates", text: "Each certificate will carry a number that employers can check online." }, { title: "Your language", text: "The site is available in French, Creole and English." }] },
+  home: {
+    start: "I want to learn", example: "Python", text: "Courses in French and Creole that you can follow on your phone, at your own pace.", founder: "Founder",
+    letter: [
+      "Hello,",
+      "Almost everyone has a phone in their hand. Ayiti Digital grew from that idea: the same phone can teach you a trade, a language or computing, without leaving your town or your job.",
+      "We are preparing the courses in French and Creole. You will always see the price before you sign up. And your certificate will carry a number that an employer can check.",
+      "We open in 2027. Until then, look at what we are preparing and tell us what is missing.",
+    ],
+    teams: { "academy": "prepares the courses.", "developers": "builds websites and apps.", "ai-lab": "explores artificial intelligence.", "innovation": "tests ideas in the field.", "creative": "draws and tells stories.", "community": "brings everyone together." },
+  },
   about: {
     title: "Knowledge has no borders.",
     text: "AYITI DIGITAL is a Haitian organisation for education, technology and innovation, founded by Elien Ernston.",

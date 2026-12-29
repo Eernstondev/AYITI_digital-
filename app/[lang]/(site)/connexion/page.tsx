@@ -14,8 +14,8 @@ export default async function LoginPage({ params }: PageProps<"/[lang]/connexion
         <Field label={t.password} name="password" type="password" autoComplete="current-password" required />
       </DemoForm>
       <p className="mt-6 flex flex-col gap-2">
-        <Link href={`/${lang}/mot-de-passe`} className="font-semibold text-brand hover:underline">{t.forgot}</Link>
-        <Link href={`/${lang}/inscription`} className="font-semibold text-brand hover:underline">{t.noAccount}</Link>
+        <Link href={`/${lang}/mot-de-passe`} className="font-semibold text-brand hover:text-ink">{t.forgot}</Link>
+        <Link href={`/${lang}/inscription`} className="font-semibold text-brand hover:text-ink">{t.noAccount}</Link>
       </p>
     </div>
   );

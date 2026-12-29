@@ -10,7 +10,16 @@ export const ht: Messages = {
   categories: { technologie: "Teknoloji", business: "Biznis", design: "Konsepsyon", langues: "Lang", sciences: "Syans", metiers: "Metye pratik", leadership: "Lidèchip" },
   levels: { beginner: "Debitan", intermediate: "Entèmedyè", advanced: "Avanse" },
   languages: { fr: "Franse", ht: "Kreyòl ayisyen", en: "Anglè" },
-  home: { title: "Avni ou kòmanse ak sa w ap aprann.", text: "Fòmasyon an franse ak an kreyòl. Ou swiv yo sou telefòn ou, nan ritm ou.", search: "Kisa ou vle aprann?", about: "Yon enstitisyon ayisyen pou aprann, kreye epi vanse.", aboutText: "Ayiti Digital reyini sis depatman otou yon lide senp: bay chak moun mwayen pou li gen konpetans ki itil, san li pa kite vil li ni travay li.", founder: "Fondatè", aboutLink: "Li misyon nou", promises: [{ title: "Pri ki klè", text: "Pri a parèt sou chak fòmasyon, anvan ou enskri." }, { title: "Sètifika moun ka verifye", text: "Chak sètifika ap gen yon nimewo yon patwon ka kontwole sou entènèt." }, { title: "Lang ou", text: "Sit la disponib an franse, an kreyòl ak an anglè." }] },
+  home: {
+    start: "Mwen vle aprann", example: "Python", text: "Fòmasyon an franse ak an kreyòl. Ou swiv yo sou telefòn ou, nan ritm ou.", founder: "Fondatè",
+    letter: [
+      "Bonjou,",
+      "Prèske tout moun gen yon telefòn nan men yo. Se nan lide sa a Ayiti Digital soti: telefòn sa a ka sèvi tou pou aprann yon metye, yon lang oswa enfòmatik, san ou pa kite vil ou ni travay ou.",
+      "N ap prepare kou yo an franse ak an kreyòl. W ap toujou wè pri a anvan ou enskri. Epi sètifika ou ap gen yon nimewo yon patwon ap ka verifye.",
+      "N ap louvri an 2027. Pandan w ap tann, gade sa n ap prepare epi di nou sa ki manke ou.",
+    ],
+    teams: { "academy": "prepare kou yo.", "developers": "bati sit ak aplikasyon.", "ai-lab": "eksplore entèlijans atifisyèl.", "innovation": "teste lide sou teren an.", "creative": "desine epi rakonte.", "community": "reyini tout moun." },
+  },
   about: {
     title: "Konesans pa gen fwontyè.",
     text: "AYITI DIGITAL se yon òganizasyon ayisyen nan edikasyon, teknoloji ak inovasyon. Se Elien Ernston ki fonde li.",

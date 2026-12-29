@@ -27,7 +27,7 @@ export default async function CatalogPage({ params, searchParams }: PageProps<"/
     <div className="wrap pb-28">
       <p role="status" className="mt-10 mb-4 text-body">{total} {total > 1 ? t.results : t.result}</p>
       {total === 0 ? (
-        <p className="border-t border-line py-8 text-lg">{t.empty} <Link href={`/${lang}/formations`} className="link">{t.clear}</Link></p>
+        <p className="py-8 text-lg">{t.empty} <Link href={`/${lang}/formations`} className="link">{t.clear}</Link></p>
       ) : (
         <CourseList courses={courses} lang={lang} m={m} as="h2" />
       )}

@@ -24,7 +24,7 @@ export default async function SignupPage({ params }: PageProps<"/[lang]/inscript
           </label>
         </div>
       </DemoForm>
-      <p className="mt-6"><Link href={`/${lang}/connexion`} className="font-semibold text-brand hover:underline">{t.hasAccount}</Link></p>
+      <p className="mt-6"><Link href={`/${lang}/connexion`} className="font-semibold text-brand hover:text-ink">{t.hasAccount}</Link></p>
     </div>
   );
 }
