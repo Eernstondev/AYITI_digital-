@@ -12,7 +12,7 @@ export function LangSwitch({ lang, label, footer = false }: { lang: Lang; label:
         <Link key={l} href={`/${l}${rest ? `/${rest}` : ""}`} hrefLang={l} aria-label={langNames[l]} aria-current={l === lang ? "true" : undefined}
           onClick={() => { document.cookie = `lang=${l};path=/;max-age=31536000;samesite=lax`; }}
           className={footer
-            ? "inline-flex min-h-11 items-center text-neutral-400 transition-colors hover:text-white aria-[current=true]:text-white"
+            ? "inline-flex min-h-11 items-center transition-colors hover:text-ink active:text-ink aria-[current=true]:font-bold"
             : "grid h-11 min-w-9 place-items-center text-body uppercase hover:text-ink aria-[current=true]:font-medium aria-[current=true]:text-ink"}>{footer ? langNames[l] : l}</Link>
       ))}
     </div>

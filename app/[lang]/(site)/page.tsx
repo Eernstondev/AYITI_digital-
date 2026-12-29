@@ -30,7 +30,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       </section>
 
       <section className="bg-ink text-neutral-400 [&_:focus-visible]:outline-white">
-        <div className="wrap pt-16 pb-6 sm:pt-24 sm:pb-10 lg:pt-36">
+        <div className="wrap py-16 sm:py-24 lg:py-36">
           <h2 className="sr-only">{m.nav.departments}</h2>
           <ul className="text-lg sm:text-[2.6rem] sm:leading-[1.3] sm:font-medium sm:tracking-[-0.025em]">
             {departments.map(({ slug, name }) => (
