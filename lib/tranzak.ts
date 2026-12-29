@@ -17,7 +17,7 @@ export type Payment = {
   completed_at: string | null;
   metadata: Record<string, unknown> | null;
 };
-type Created = { transaction_id: string; amount: string; currency: string; payment_url?: string };
+type Created = { transaction_id: string; amount: string; currency: string; payment_url?: string; simulated?: boolean };
 
 /**
  * Clés du serveur. Seule une clé de test est acceptée : tant que les achats ne sont pas

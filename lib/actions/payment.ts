@@ -26,12 +26,12 @@ export async function startPayment(input: Input): Promise<StartResult> {
   }
 
   const email = text(input.email, 255);
-  const name = text(input.name, 255) || previous?.name || email || "Ayiti Digital";
+  const name = text(input.name, 255) || previous?.name || "";
   const reference = `AYD-${randomUUID()}`;
   const payment = await createPayment({
     amount: course.price,
     payment_method: method,
-    customer_name: name,
+    customer_name: name || email || "Client Ayiti Digital",
     customer_email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : undefined,
     customer_phone: text(input.phone, 20) || undefined,
     reference,
@@ -40,11 +40,13 @@ export async function startPayment(input: Input): Promise<StartResult> {
   });
   if (!payment?.payment_url?.startsWith("https://") || payment.currency !== "HTG" || Number(payment.amount) !== course.price) return { error: true };
 
+  // En mode test, MonCash est simulé et sa page n'existe pas : on passe directement à la vérification.
+  const url = payment.simulated ? `/${input.lang}/formations/${course.slug}/achat?paiement=retour` : payment.payment_url;
   await saveOrder({
     reference, transaction: payment.transaction_id, slug: course.slug, lang: input.lang, price: course.price,
-    method, name, url: payment.payment_url, created: Date.now(),
+    method, name, url, created: Date.now(),
   });
-  return { url: payment.payment_url };
+  return { url };
 }
 
 export type CheckResult = { status: "paid"; receipt: Purchase } | { status: "pending" | "failed" };
