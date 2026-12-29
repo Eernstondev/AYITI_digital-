@@ -4,24 +4,26 @@ import { OpenCourse } from "@/components/motion/open-course";
 import { getLang, getMessages } from "@/lib/i18n";
 import { getLearning, getProfile, type Learning } from "@/lib/learning";
 
-const isStarted = (item: Learning) => item.total > 0 && item.done.length < item.total;
+const isStarted = (item: Learning) => item.done.length < item.total;
 
 /** Accueil de l'étudiant : la prochaine chose à faire, puis ses autres formations. */
 export default async function StudentHome({ params }: PageProps<"/[lang]/espace">) {
   const lang = await getLang(params);
   const m = getMessages(lang);
   const t = m.space;
-  const [items, profile] = await Promise.all([getLearning(), getProfile()]);
+  const [all, profile] = await Promise.all([getLearning(), getProfile()]);
   const count = (text: string, item: Learning) => text.replace("{done}", String(item.done.length)).replace("{total}", String(item.total));
 
-  // La formation suivie en dernier, sinon la plus récente qui a une leçon à lire.
+  // Une formation sans leçon prête attend dans « Mes formations ».
+  const items = all.filter(({ total }) => total > 0);
+  // La formation suivie en dernier, sinon la plus récente.
   const main = items.filter(isStarted).toSorted((a, b) => b.seenAt.localeCompare(a.seenAt))[0] ?? items[0];
   const lesson = main && isStarted(main) ? main.resume : undefined;
   const others = items.filter((item) => item !== main);
   const course = main && `/${lang}/espace/cours/${main.course.slug}`;
-  const next = !main ? { href: `/${lang}/formations`, label: t.empty, title: t.choose }
+  const next = !main ? { href: `/${lang}/formations`, label: all.length ? "" : t.empty, title: all.length ? t.browse : t.choose }
     : lesson ? { href: `${course}/${lesson.id}`, label: main.done.length ? t.nextLesson : t.firstLesson, title: lesson.title }
-    : { href: course!, label: main.total ? t.allDone : t.lessonsSoon, title: main.course.title };
+    : { href: course!, label: t.allDone, title: main.course.title };
 
   return (
     <div className="pt-10 pb-16 sm:pt-16">
@@ -30,7 +32,7 @@ export default async function StudentHome({ params }: PageProps<"/[lang]/espace"
         {profile?.first_name && <span className="block">{profile.first_name}.</span>}
       </h1>
       <OpenCourse href={next.href} className="unfold mt-9 ml-5 block bg-brand px-5 py-7 text-white transition-colors hover:bg-ink active:bg-ink sm:mt-12 sm:px-9 sm:py-10 lg:ml-10 focus-visible:-outline-offset-8 focus-visible:outline-white">
-        <span className="block font-serif text-xl sm:text-2xl">{next.label}</span>
+        {next.label && <span className="block font-serif text-xl sm:text-2xl">{next.label}</span>}
         <span className="mt-3 block text-[10.5vw] leading-none font-bold tracking-[-0.045em] text-balance [overflow-wrap:anywhere] sm:text-[clamp(2.8rem,5.5vw,5rem)]">{next.title.replace(/ ([?!:;»])/g, "\u00a0$1")}</span>
       </OpenCourse>
       <div className="px-5 lg:px-10">
@@ -47,7 +49,7 @@ export default async function StudentHome({ params }: PageProps<"/[lang]/espace"
               {others.map((item) => (
                 <li key={item.course.id} className="py-1.5">
                   <OpenCourse href={`/${lang}/espace/cours/${item.course.slug}`} className="link font-semibold">{item.course.title}</OpenCourse>{". "}
-                  {!item.total ? t.lessonsSoon : item.done.length === item.total ? t.allDone : `${count(t.lessonsDone, item)}.`}
+                  {item.done.length === item.total ? t.allDone : `${count(t.lessonsDone, item)}.`}
                 </li>
               ))}
             </ul>
