@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Heading, Table } from "@/components/admin/parts";
 import { Revoke } from "@/components/admin/revoke";
 import { formatDate, requireStaff } from "@/lib/admin";
@@ -9,7 +10,7 @@ export default async function AdminCertificates() {
     <div className="space">
       <Heading>Certificats</Heading>
       <Table empty="Aucun certificat pour le moment." head={["Numéro", "Étudiant", "Formation", "Date", "État"]} rows={data.map((c) => [
-        c.number, c.student_name, c.course_title, formatDate(c.issued_at), c.revoked_at ? "Annulé" : <Revoke key="revoke" number={c.number} />,
+        <Link key="number" href={`/fr/certificat/${c.number}`} className="link">{c.number}</Link>, c.student_name, c.course_title, formatDate(c.issued_at), c.revoked_at ? "Annulé" : <Revoke key="revoke" number={c.number} />,
       ])} />
     </div>
   );

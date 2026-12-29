@@ -205,6 +205,60 @@ export async function deleteCategory(id: string): Promise<Result> {
   return act((db) => db.from("categories").delete().eq("id", id).select("id").single(), { "23503": "Des formations sont dans cette catégorie. Déplacez-les d'abord." });
 }
 
+// ---------- Examen
+
+const whole = (value: unknown, min: number, max: number) => { const n = Number(value); return Number.isInteger(n) && n >= min && n <= max ? n : null; };
+
+export async function saveExam(course: string, form: Record<string, string>): Promise<Result> {
+  const [count, minutes, pass] = [whole(form?.count, 5, 100), whole(form?.minutes, 5, 180), whole(form?.pass, 1, 100)];
+  if (count === null) return fail("Posez entre 5 et 100 questions.");
+  if (minutes === null) return fail("Donnez entre 5 et 180 minutes.");
+  if (pass === null) return fail("La note pour réussir va de 1 à 100 %.");
+  return act((db) => db.from("courses").update({ exam_count: count, exam_minutes: minutes, pass_percent: pass, exam_strict: form.mode === "strict" }).eq("id", course).select("id").single());
+}
+
+type ExamQuestion = { question: string; options: string[]; answer: number };
+
+/** Nettoie une question. Rend le message à montrer quand il manque quelque chose. */
+function checkQuestion(q: ExamQuestion): { question: string; options: string[]; correct_index: number } | string {
+  const all = (Array.isArray(q?.options) ? q.options : []).map((o) => text(o, 200));
+  const right = all[q?.answer];
+  const options = all.filter(Boolean);
+  const question = text(q?.question, 500);
+  if (!question || options.length < 2 || !right) return "écrivez la question, au moins deux réponses, et indiquez la bonne.";
+  if (options.length > 6) return "six réponses au maximum.";
+  if (new Set(options).size !== options.length) return "deux réponses sont identiques.";
+  return { question, options, correct_index: options.indexOf(right) };
+}
+
+export async function saveQuestion(course: string, id: string | null, q: ExamQuestion): Promise<Result> {
+  const row = checkQuestion(q);
+  if (typeof row === "string") return fail(`Il manque quelque chose : ${row}`);
+  return act((db) => (id ? db.from("exam_questions").update(row).eq("id", id) : db.from("exam_questions").insert({ ...row, course_id: course })).select("id").single());
+}
+
+/** Questions collées : une ligne vide entre deux questions, « * » devant la bonne réponse, « - » devant les autres. */
+export async function importQuestions(course: string, pasted: string): Promise<Result> {
+  const blocks = text(pasted, 100_000).split(/\n\s*\n/).filter((b) => b.trim());
+  if (blocks.length === 0) return fail("Collez vos questions.");
+  if (blocks.length > 200) return fail("Collez 200 questions au maximum à la fois.");
+  const rows: Record<string, unknown>[] = [];
+  for (const [i, block] of blocks.entries()) {
+    const all = block.split("\n").map((l) => l.trim()).filter(Boolean);
+    const first = all.findIndex((l) => /^[-*]\s/.test(l));
+    const options = first < 0 ? [] : all.slice(first);
+    const row = checkQuestion({ question: all.slice(0, first < 0 ? undefined : first).join(" "), options: options.map((o) => o.replace(/^[-*]\s+/, "")), answer: options.findIndex((o) => o.startsWith("*")) });
+    if (typeof row === "string") return fail(`Question ${i + 1}, « ${all[0].slice(0, 60)} » : ${row}`);
+    if (options.filter((o) => o.startsWith("*")).length > 1) return fail(`Question ${i + 1} : une seule bonne réponse.`);
+    rows.push({ ...row, course_id: course });
+  }
+  return act((db) => db.from("exam_questions").insert(rows));
+}
+
+export async function deleteQuestion(id: string): Promise<Result> {
+  return act((db) => db.from("exam_questions").delete().eq("id", id).select("id").single());
+}
+
 // ---------- Étudiants
 
 export async function setAccess(user: string, course: string, open: boolean): Promise<Result> {
