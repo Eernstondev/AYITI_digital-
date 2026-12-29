@@ -3,6 +3,7 @@
 import { Field } from "@/components/forms/field";
 import { readForm, useAdmin } from "@/hooks/use-admin";
 import { saveCourse, saveMyCourse } from "@/lib/actions/admin";
+import { InstructorField } from "./instructor-field";
 import { Area, Choice, Notice } from "./parts";
 
 export type EditableCourse = {
@@ -20,7 +21,7 @@ export function CourseForm({ course, categories, instructors = [] }: { course: E
         {categories && <Field label="Prix en gourdes" name="price" type="number" min={0} step={1} inputMode="numeric" defaultValue={course.price_htg} hint="0 = gratuit." required />}
         <Field label="Durée en heures" name="hours" type="number" min={0} step={0.5} inputMode="decimal" defaultValue={course.hours} required />
         {categories && <Choice label="Catégorie" name="category" defaultValue={course.category_id} options={categories} />}
-        {categories && <Choice label="Formateur" name="instructor" defaultValue={course.instructor_id ?? ""} options={[["", "Pas encore choisi"], ...instructors]} />}
+        {categories && <InstructorField key={course.instructor_id} current={course.instructor_id} instructors={instructors} />}
         <Choice label="Niveau" name="level" defaultValue={course.level} options={[["beginner", "Débutant"], ["intermediate", "Intermédiaire"], ["advanced", "Avancé"]]} />
         <Choice label="Langue du cours" name="language" defaultValue={course.language} options={[["fr", "Français"], ["ht", "Créole haïtien"], ["en", "Anglais"]]} />
         {categories && <Choice label="Certificat" name="certification" defaultValue={course.certification} options={[["progress", "Quand toutes les leçons sont finies"], ["exam", "Après un examen"]]} />}

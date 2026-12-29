@@ -1,7 +1,7 @@
 "use server";
 
 import { act, fail, lines, pick, type Result, slugify, text, whole } from "@/lib/act";
-import type { CourseFile } from "@/lib/course-file";
+import { type CourseFile, NEW_INSTRUCTOR } from "@/lib/course-file";
 import { type Client, getTeam, type Role } from "@/lib/admin";
 import type { Quiz } from "@/lib/types";
 import { youtubeId } from "@/lib/video";
@@ -34,10 +34,22 @@ export async function saveCourse(id: string, form: Record<string, string>): Prom
   const price = Number(form?.price);
   if (!Number.isInteger(price) || price < 0 || price > 1_000_000) return fail("Le prix doit être un nombre entier de gourdes. 0 = gratuit.");
   if (price > 0 && price < 20) return fail("Le prix minimum est de 20 gourdes avec NatCash.");
-  return act((db) => db.from("courses").update({
-    ...course, price_htg: price, category_id: form.category, instructor_id: form.instructor || null,
-    certification: pick(form.certification, ["progress", "exam"]), is_popular: form.popular === "on",
-  }).eq("id", id).select("id").single());
+  const name = text(form.instructorName, 120);
+  if (form.instructor === NEW_INSTRUCTOR && name.length < 2) return fail("Écrivez le nom du formateur.");
+  return act(async (db) => {
+    let instructor: string | null = form.instructor || null;
+    if (instructor === NEW_INSTRUCTOR) {
+      // Le même nom n'est pas créé deux fois. Un nom écrit ne donne jamais accès au compte d'un homonyme.
+      const known = await db.from("instructors").select("id").eq("name", name).is("user_id", null).limit(1).maybeSingle();
+      const found = known.data ? known : await db.from("instructors").insert({ name }).select("id").single();
+      if (found.error) return found;
+      instructor = found.data!.id as string;
+    }
+    return db.from("courses").update({
+      ...course, price_htg: price, category_id: form.category, instructor_id: instructor,
+      certification: pick(form.certification, ["progress", "exam"]), is_popular: form.popular === "on",
+    }).eq("id", id).select("id").single();
+  });
 }
 
 export async function publishCourse(id: string, published: boolean): Promise<Result> {

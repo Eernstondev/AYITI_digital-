@@ -60,7 +60,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/formatio
           </div>
         )))}
         {section(t.prerequisites, course.prerequisites)}
-        {section(t.instructor, course.instructor ?? t.instructorSoon)}
+        {course.instructor && section(t.instructor, course.instructor)}
         {section(t.certification, <>{course.certification === "exam" ? t.examRule.replace("{pass}", String(course.passPercent)) : t.progressRule} {t.notDiploma}</>)}
       </div>
     </>
