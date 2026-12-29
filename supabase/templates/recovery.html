@@ -1,0 +1,15 @@
+{{ $l := printf "%v" .Data.locale }}<meta name="color-scheme" content="light">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">
+  <tr><td align="center" style="padding:40px 24px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;text-align:left;color:#000000">
+      <tr><td style="font-family:'Libre Franklin',Helvetica,Arial,sans-serif;font-size:20px;font-weight:bold;letter-spacing:-0.5px;padding-bottom:44px">Ayiti Digital</td></tr>
+      <tr><td style="font-family:'Libre Franklin',Helvetica,Arial,sans-serif;font-size:40px;line-height:44px;font-weight:bold;letter-spacing:-1.5px;padding-bottom:20px">{{ if eq $l "ht" }}Nouvo modpas.{{ else if eq $l "en" }}New password.{{ else }}Nouveau mot de passe.{{ end }}</td></tr>
+      <tr><td style="font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:31px;padding-bottom:28px">{{ if eq $l "ht" }}Men kòd ou pou ou chanje modpas Ayiti Digital ou.{{ else if eq $l "en" }}Here is your code to change your Ayiti Digital password.{{ else }}Voici votre code pour changer votre mot de passe Ayiti Digital.{{ end }}</td></tr>
+      <tr><td align="center" bgcolor="#b5121b" style="background:#b5121b;color:#ffffff;font-family:'Libre Franklin',Helvetica,Arial,sans-serif;font-size:42px;line-height:48px;font-weight:bold;letter-spacing:8px;padding:30px 8px 30px 16px">{{ .Token }}</td></tr>
+      <tr><td style="font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:29px;padding:28px 0 40px">{{ if eq $l "ht" }}Mete l sou paj ou te kite louvri a. Pa bay pèsonn li, menm yon moun ki di l ap travay avèk nou.{{ else if eq $l "en" }}Enter it on the page you left open. Never share it, even with someone who says they work with us.{{ else }}Entrez-le sur la page que vous avez laissée ouverte. Ne le donnez à personne, même à quelqu’un qui dit travailler avec nous.{{ end }}</td></tr>
+      <tr><td><div style="width:48px;height:4px;background:#b5121b;font-size:0;line-height:0">&nbsp;</div></td></tr>
+      <tr><td style="font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:28px;color:#b5121b;padding-top:24px">Ansanm pou yon Ayiti dijital.</td></tr>
+      <tr><td style="font-family:'Libre Franklin',Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#595959;padding-top:12px">{{ if eq $l "ht" }}Ou pa t mande anyen ? Pa okipe imèl sa a, modpas ou pa chanje.{{ else if eq $l "en" }}Didn’t ask for this? Ignore this email, your password stays the same.{{ else }}Vous n’avez rien demandé ? Ignorez cet e-mail, votre mot de passe ne change pas.{{ end }}</td></tr>
+    </table>
+  </td></tr>
+</table>
