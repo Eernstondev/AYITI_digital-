@@ -40,8 +40,10 @@ export const getLearning = cache(async (): Promise<Learning[]> => {
     session.supabase.from("certificates").select("course_id, number").eq("user_id", session.id).is("revoked_at", null),
     session.supabase.from("exam_attempts").select("course_id, score_percent").eq("user_id", session.id).not("finished_at", "is", null),
   ]);
-  const error = courses.error ?? progress.error ?? certificates.error ?? exams.error;
+  const error = courses.error ?? progress.error ?? certificates.error;
   if (error) throw new Error(`Formations de l'étudiant : ${error.message}`);
+  // La note est une information en plus : son absence ne doit pas fermer l'espace.
+  if (exams.error) console.error("Notes d'examen", exams.error.message);
 
   return courses.data!.flatMap(({ course: row }) => {
     if (!row) return [];
@@ -53,7 +55,7 @@ export const getLearning = cache(async (): Promise<Learning[]> => {
     // La dernière leçon ouverte si elle n'est pas finie, sinon la première qui reste.
     const open = seen[0] && !seen[0].completed_at ? seen[0].lesson_id : undefined;
     const resume = lessons.find((l) => l.id === open) ?? lessons.find((l) => !done.includes(l.id)) ?? lessons[0];
-    const scores = exams.data!.filter((e) => e.course_id === course.id).map((e) => e.score_percent as number);
+    const scores = (exams.data ?? []).filter((e) => e.course_id === course.id).map((e) => e.score_percent as number);
     return [{ course, done, total: lessons.length, complete: all.length > 0 && done.length === all.length, resume,
       certificate: certificates.data!.find((c) => c.course_id === course.id)?.number, score: scores.length ? Math.max(...scores) : undefined, seenAt: seen[0]?.updated_at ?? "", receipt: receipts.get(course.slug) }];
   });
