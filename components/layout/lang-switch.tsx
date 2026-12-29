@@ -11,7 +11,7 @@ export function LangSwitch({ lang, label }: { lang: Lang; label: string }) {
       {langs.map((l) => (
         <Link key={l} href={`/${l}${rest ? `/${rest}` : ""}`} hrefLang={l} aria-label={langNames[l]} aria-current={l === lang ? "true" : undefined}
           onClick={() => { document.cookie = `lang=${l};path=/;max-age=31536000;samesite=lax`; }}
-          className="grid h-11 min-w-9 place-items-center text-body uppercase hover:text-navy aria-[current=true]:font-medium aria-[current=true]:text-navy">{l}</Link>
+          className="grid h-11 min-w-9 place-items-center text-body uppercase hover:text-ink aria-[current=true]:font-medium aria-[current=true]:text-ink">{l}</Link>
       ))}
     </div>
   );

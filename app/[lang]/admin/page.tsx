@@ -17,7 +17,7 @@ export default async function AdminHome({ params }: PageProps<"/[lang]/admin">) 
       <h1 className="mb-8 text-3xl">Vue d&apos;ensemble</h1>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map(([slug, label, value]) => (
-          <Link key={slug} href={`/${lang}/admin/${slug}`} className="card p-5 hover:border-blue">
+          <Link key={slug} href={`/${lang}/admin/${slug}`} className="card p-5 hover:border-brand">
             <span className="text-body">{label}</span>
             <strong className="mt-2 block font-head text-3xl">{value}</strong>
           </Link>

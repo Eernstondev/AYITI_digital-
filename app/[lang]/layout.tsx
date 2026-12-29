@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: { default: "AYITI DIGITAL", template: "%s | AYITI DIGITAL" },
   description: "Ansanm pou yon Ayiti dijital.",
 };
-export const viewport: Viewport = { themeColor: "#14243B" };
+export const viewport: Viewport = { themeColor: "#000000" };
 
 export function generateStaticParams() {
   return langs.map((lang) => ({ lang }));

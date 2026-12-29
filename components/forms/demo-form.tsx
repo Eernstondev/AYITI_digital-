@@ -14,9 +14,9 @@ export function DemoForm({ children, submit, done, next }: Props) {
       <button className="btn min-h-12">{submit}</button>
       <div role="status">
         {sent && (
-          <p className="flex flex-col items-start gap-2 bg-soft p-4 text-navy">
+          <p className="flex flex-col items-start gap-2 bg-soft p-4 text-ink">
             {done}
-            {next && <Link href={next.href} className="font-semibold text-blue hover:underline">{next.label}</Link>}
+            {next && <Link href={next.href} className="font-semibold text-brand hover:underline">{next.label}</Link>}
           </p>
         )}
       </div>

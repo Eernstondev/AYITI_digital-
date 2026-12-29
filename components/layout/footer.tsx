@@ -1,16 +1,21 @@
 import Link from "next/link";
 import type { Lang, Messages } from "@/lib/i18n";
 import { site } from "@/lib/site";
+import { Logo } from "./logo";
 
 export function Footer({ lang, m }: { lang: Lang; m: Messages }) {
-  const linkClass = "inline-flex min-h-11 items-center hover:text-navy";
+  const linkClass = "inline-flex min-h-11 items-center hover:underline underline-offset-8";
+  const pages = [["formations", m.nav.courses], ["departements", m.nav.departments], ["a-propos", m.nav.about], ["contact", m.nav.contact]];
   return (
-    <footer className="wrap">
-      <div className="flex flex-col gap-4 border-t border-line py-10 text-[15px] text-body md:flex-row md:items-center md:justify-between">
-        <p>© {site.launchYear} Ayiti Digital. <span lang="ht">Ansanm pou yon Ayiti dijital.</span></p>
+    <footer className="bg-ink text-white">
+      <div className="wrap flex flex-col gap-8 py-14 md:flex-row md:items-end md:justify-between">
+        <div>
+          <Logo lang={lang} />
+          <p lang="ht" className="mt-1 text-neutral-300">Ansanm pou yon Ayiti dijital.</p>
+          <p className="mt-6 text-sm text-neutral-300">© {site.launchYear} Ayiti Digital. {m.footer.launch}</p>
+        </div>
         <ul className="flex flex-wrap gap-x-7">
-          <li><Link href={`/${lang}/a-propos`} className={linkClass}>{m.nav.about}</Link></li>
-          <li><Link href={`/${lang}/contact`} className={linkClass}>{m.nav.contact}</Link></li>
+          {pages.map(([path, label]) => <li key={path}><Link href={`/${lang}/${path}`} className={linkClass}>{label}</Link></li>)}
           {site.socials.map((s) => <li key={s.url}><a href={s.url} className={linkClass}>{s.name}</a></li>)}
         </ul>
       </div>

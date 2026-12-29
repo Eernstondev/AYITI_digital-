@@ -17,7 +17,7 @@ export function CourseManager({ courses }: { courses: Row[] }) {
       <Table head={["Formation", "Catégorie", "Prix", "Statut", "Action"]} rows={shown.map((c) => {
         const published = !hidden.includes(c.slug);
         return [c.title, c.category, c.price === 0 ? "Gratuit" : formatPrice(c.price), published ? "Publiée" : "Brouillon",
-          <button key="a" type="button" onClick={() => toggle(c.slug)} aria-label={`${published ? "Dépublier" : "Publier"} : ${c.title}`} className="min-h-9 cursor-pointer font-semibold text-blue hover:underline">{published ? "Dépublier" : "Publier"}</button>];
+          <button key="a" type="button" onClick={() => toggle(c.slug)} aria-label={`${published ? "Dépublier" : "Publier"} : ${c.title}`} className="min-h-9 cursor-pointer font-semibold text-brand hover:underline">{published ? "Dépublier" : "Publier"}</button>];
       })} />
     </div>
   );

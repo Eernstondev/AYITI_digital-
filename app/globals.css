@@ -1,31 +1,30 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/libre-franklin";
+@import "@fontsource-variable/source-serif-4/opsz.css";
 
 @theme {
-  --font-sans: "Inter Variable", Arial, sans-serif;
-  --font-head: "Manrope Variable", "Inter Variable", Arial, sans-serif;
-  --color-navy: #14243b;
-  --color-blue: #2563eb;
-  --color-soft: #f3f5f8;
-  --color-sky: #e6eefd;
-  --color-body: #4a5a70;
+  --font-sans: "Libre Franklin Variable", Arial, sans-serif;
+  --font-head: "Source Serif 4 Variable", Georgia, serif;
+  --color-ink: #000000;
+  --color-brand: #b5121b;
+  --color-soft: #f3f3f3;
+  --color-body: #555555;
   --color-ok: #16a34a;
-  --color-line: #e3e7ed;
+  --color-line: #dedede;
 }
 
 @layer base {
   body {
-    @apply bg-white font-sans text-navy antialiased;
+    @apply bg-white font-sans text-ink antialiased;
   }
   h1, h2, h3 {
-    @apply font-head font-medium tracking-[-0.015em] text-balance;
+    @apply font-head font-semibold tracking-[-0.01em] text-balance;
   }
   h1 {
-    @apply tracking-[-0.03em];
+    @apply tracking-[-0.02em];
   }
   :focus-visible {
-    outline: 3px solid var(--color-blue);
+    outline: 3px solid var(--color-brand);
     outline-offset: 3px;
   }
   summary {
@@ -39,22 +38,22 @@
 }
 
 @utility wrap {
-  @apply mx-auto w-full max-w-5xl px-6;
+  @apply mx-auto w-full max-w-6xl px-6;
 }
 @utility title {
   @apply text-[2.5rem] leading-[1.1] sm:text-[3.5rem];
 }
 @utility btn {
-  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-md bg-blue px-8 font-medium text-white transition-colors hover:bg-navy disabled:cursor-not-allowed disabled:bg-line disabled:text-body;
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-md bg-brand px-8 font-medium text-white transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:bg-line disabled:text-body;
 }
 @utility btn-line {
-  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-md border border-navy bg-white px-8 font-medium text-navy transition-colors hover:bg-soft;
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-md border border-ink bg-white px-8 font-medium text-ink transition-colors hover:bg-soft;
 }
 @utility link {
-  @apply text-blue underline decoration-blue/30 underline-offset-8 transition-colors hover:decoration-blue;
+  @apply text-brand underline decoration-brand/30 underline-offset-8 transition-colors hover:decoration-brand;
 }
 @utility field {
-  @apply h-12 w-full rounded-md border border-[#8792a5] bg-white px-3.5 text-base text-navy;
+  @apply h-12 w-full rounded-md border border-[#8a8a8a] bg-white px-3.5 text-base text-ink;
 }
 @utility card {
   @apply rounded-md border border-line bg-white;

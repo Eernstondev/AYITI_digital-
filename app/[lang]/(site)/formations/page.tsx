@@ -18,7 +18,7 @@ export default async function CatalogPage({ params, searchParams }: PageProps<"/
 
   return (
     <>
-    <div className="bg-sky">
+    <div className="bg-soft">
       <div className="wrap py-16 lg:py-20">
       <h1 className="title mb-10">{t.title}</h1>
       <CatalogFilters filters={filters} t={t} categories={m.categories} levels={m.levels} languages={m.languages} />
@@ -35,7 +35,7 @@ export default async function CatalogPage({ params, searchParams }: PageProps<"/
         <nav aria-label={t.pagination} className="mt-8 flex gap-1">
           {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
             <Link key={n} href={pageHref(n)} aria-current={n === page ? "page" : undefined}
-              className="grid size-11 place-items-center rounded-md text-body hover:text-blue aria-[current=page]:bg-blue aria-[current=page]:text-white">{n}</Link>
+              className="grid size-11 place-items-center rounded-md text-body hover:text-brand aria-[current=page]:bg-brand aria-[current=page]:text-white">{n}</Link>
           ))}
         </nav>
       )}

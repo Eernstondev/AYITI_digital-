@@ -10,12 +10,12 @@ const items = [["", "Vue d'ensemble"], ["/formations", "Formations"], ["/categor
 export function AdminNav({ lang }: { lang: Lang }) {
   const pathname = usePathname();
   return (
-    <div className="flex flex-col gap-5 bg-navy p-5 text-white lg:gap-8">
+    <div className="flex flex-col gap-5 bg-ink p-5 text-white lg:gap-8">
       <Logo lang={lang} />
       <nav aria-label="Administration" className="flex gap-1 overflow-x-auto lg:flex-col">
         {items.map(([path, label]) => {
           const href = `/${lang}/admin${path}`;
-          return <Link key={path} href={href} aria-current={pathname === href ? "page" : undefined} className="flex min-h-11 shrink-0 items-center px-3 text-slate-300 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:text-white">{label}</Link>;
+          return <Link key={path} href={href} aria-current={pathname === href ? "page" : undefined} className="flex min-h-11 shrink-0 items-center px-3 text-neutral-300 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:text-white">{label}</Link>;
         })}
       </nav>
     </div>

@@ -10,7 +10,7 @@ export const en: Messages = {
   categories: { technologie: "Technology", business: "Business", design: "Design", langues: "Languages", sciences: "Sciences", metiers: "Practical trades", leadership: "Leadership" },
   levels: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" },
   languages: { fr: "French", ht: "Haitian Creole", en: "English" },
-  home: { title: "Your future starts with learning.", text: "Courses in French and Creole that you can follow on your phone, at your own pace.", search: "What do you want to learn?", photoAlt: "Landscape in Haiti", courses: "Courses", all: "See the full catalogue" },
+  home: { title: "Your future starts with learning.", text: "Courses in French and Creole that you can follow on your phone, at your own pace.", search: "What do you want to learn?", about: "A Haitian institution for learning, creating and moving forward.", aboutText: "Ayiti Digital brings six departments together around a simple idea: giving everyone the means to gain useful skills without leaving their town or their job.", founder: "Founder", aboutLink: "Read our mission", promises: [{ title: "Clear prices", text: "The price is shown on every course, before you sign up." }, { title: "Verifiable certificates", text: "Each certificate will carry a number that employers can check online." }, { title: "Your language", text: "The site is available in French, Creole and English." }], courses: "Courses", all: "See the full catalogue" },
   about: {
     title: "Knowledge has no borders.",
     text: "AYITI DIGITAL is a Haitian organisation for education, technology and innovation, founded by Elien Ernston.",

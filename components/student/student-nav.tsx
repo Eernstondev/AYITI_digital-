@@ -25,7 +25,7 @@ export function StudentNav({ lang, t }: { lang: Lang; t: Messages["space"] }) {
           const href = `/${lang}/espace${path}`;
           return (
             <Link key={path} href={href} aria-current={pathname === href ? "page" : undefined}
-              className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-body aria-[current=page]:text-blue lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-base lg:hover:bg-soft lg:aria-[current=page]:bg-soft">
+              className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-body aria-[current=page]:text-brand lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-base lg:hover:bg-soft lg:aria-[current=page]:bg-soft">
               <Icon aria-hidden className="size-5" />{label}
             </Link>
           );

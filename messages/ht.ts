@@ -10,7 +10,7 @@ export const ht: Messages = {
   categories: { technologie: "Teknoloji", business: "Biznis", design: "Konsepsyon", langues: "Lang", sciences: "Syans", metiers: "Metye pratik", leadership: "Lidèchip" },
   levels: { beginner: "Debitan", intermediate: "Entèmedyè", advanced: "Avanse" },
   languages: { fr: "Franse", ht: "Kreyòl ayisyen", en: "Anglè" },
-  home: { title: "Avni ou kòmanse ak sa w ap aprann.", text: "Fòmasyon an franse ak an kreyòl. Ou swiv yo sou telefòn ou, nan ritm ou.", search: "Kisa ou vle aprann?", photoAlt: "Peyizaj Ayiti", courses: "Fòmasyon", all: "Wè tout katalòg la" },
+  home: { title: "Avni ou kòmanse ak sa w ap aprann.", text: "Fòmasyon an franse ak an kreyòl. Ou swiv yo sou telefòn ou, nan ritm ou.", search: "Kisa ou vle aprann?", about: "Yon enstitisyon ayisyen pou aprann, kreye epi vanse.", aboutText: "Ayiti Digital reyini sis depatman otou yon lide senp: bay chak moun mwayen pou li gen konpetans ki itil, san li pa kite vil li ni travay li.", founder: "Fondatè", aboutLink: "Li misyon nou", promises: [{ title: "Pri ki klè", text: "Pri a parèt sou chak fòmasyon, anvan ou enskri." }, { title: "Sètifika moun ka verifye", text: "Chak sètifika ap gen yon nimewo yon patwon ka kontwole sou entènèt." }, { title: "Lang ou", text: "Sit la disponib an franse, an kreyòl ak an anglè." }], courses: "Fòmasyon", all: "Wè tout katalòg la" },
   about: {
     title: "Konesans pa gen fwontyè.",
     text: "AYITI DIGITAL se yon òganizasyon ayisyen nan edikasyon, teknoloji ak inovasyon. Se Elien Ernston ki fonde li.",

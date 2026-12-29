@@ -14,7 +14,7 @@ export function PaymentManager({ initial }: { initial: DemoPayment[] }) {
       p.reference, p.student, p.method, formatPrice(p.amount), p.status,
       p.status === "À vérifier" ? (
         <span key="a" className="flex gap-4">
-          <button type="button" onClick={() => decide(p.reference, "Validé")} aria-label={`Valider ${p.reference}`} className="min-h-9 cursor-pointer font-semibold text-blue hover:underline">Valider</button>
+          <button type="button" onClick={() => decide(p.reference, "Validé")} aria-label={`Valider ${p.reference}`} className="min-h-9 cursor-pointer font-semibold text-brand hover:underline">Valider</button>
           <button type="button" onClick={() => decide(p.reference, "Refusé")} aria-label={`Refuser ${p.reference}`} className="min-h-9 cursor-pointer font-semibold text-[#b42318] hover:underline">Refuser</button>
         </span>
       ) : "",

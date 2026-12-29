@@ -34,7 +34,7 @@ export default async function DepartmentPage({ params }: Props) {
 
   return (
     <>
-      <PageIntro title={department.name} text={item.intro} tint={department.tint} />
+      <PageIntro title={department.name} text={item.intro} />
       <div className="wrap pt-12 lg:pt-16">
         <dl className="border-b border-line *:first:border-0">
           {item.work.map((w) => (

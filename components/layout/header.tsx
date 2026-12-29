@@ -20,14 +20,14 @@ export function Header({ lang, t }: { lang: Lang; t: Messages["nav"] }) {
   ];
   const items = links.map(({ href, label }) => (
     <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={pathname.startsWith(href) ? "page" : undefined}
-      className="inline-flex min-h-11 items-center text-body transition-colors hover:text-blue aria-[current=page]:text-blue">{label}</Link>
+      className="inline-flex min-h-11 items-center transition-colors hover:text-brand aria-[current=page]:text-brand">{label}</Link>
   ));
 
   return (
-    <header onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}>
+    <header className="border-b border-ink" onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}>
       <div className="wrap flex h-20 items-center justify-between gap-2">
         <Logo lang={lang} />
-        <nav aria-label="Navigation" className="hidden gap-9 text-[15px] lg:flex">{items}</nav>
+        <nav aria-label="Navigation" className="hidden gap-9 text-[15px] font-medium lg:flex">{items}</nav>
         <div className="flex items-center gap-1">
           <LangSwitch lang={lang} label={t.language} />
           <button type="button" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen(!open)} className="-mr-2.5 grid size-11 cursor-pointer place-items-center lg:hidden">
