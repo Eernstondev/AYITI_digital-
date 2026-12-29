@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ImportCourse } from "@/components/admin/import-course";
 import { NewCourse } from "@/components/admin/new-course";
 import { Heading } from "@/components/admin/parts";
 import { requireStaff } from "@/lib/admin";
@@ -25,7 +26,7 @@ export default async function AdminCourses({ params, searchParams }: PageProps<"
   const shown = courses.data.filter(view.has);
   return (
     <div className="space">
-      <Heading action={<NewCourse base={base} categories={(categories.data ?? []).map((c) => [c.id, c.name.fr])} />}>Formations</Heading>
+      <Heading action={<div className="flex flex-wrap items-start gap-3"><NewCourse base={base} categories={(categories.data ?? []).map((c) => [c.id, c.name.fr])} /><ImportCourse base={base} /></div>}>Formations</Heading>
       <nav aria-label="État" className="mb-6 flex flex-wrap gap-x-7 text-lg">
         {views.map((v) => (
           <Link key={v.key} href={`${base}/formations${v.key && `?vue=${v.key}`}`} aria-current={v === view ? "page" : undefined}

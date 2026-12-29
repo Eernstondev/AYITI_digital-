@@ -1,6 +1,7 @@
 "use server";
 
 import { act, fail, lines, pick, type Result, slugify, text, whole } from "@/lib/act";
+import type { CourseFile } from "@/lib/course-file";
 import { type Client, getTeam, type Role } from "@/lib/admin";
 import type { Quiz } from "@/lib/types";
 import { youtubeId } from "@/lib/video";
@@ -141,6 +142,21 @@ async function removeFiles(db: Client, lessons: string[], keep: string[] = []) {
   }
 }
 
+/** Nettoie l'exercice d'une leçon. Rend le message à montrer quand il manque quelque chose. */
+function checkQuiz(list: unknown): Quiz[] | string {
+  const quiz: Quiz[] = [];
+  for (const [i, q] of (Array.isArray(list) ? list as Quiz[] : []).slice(0, 20).entries()) {
+    const options = (Array.isArray(q?.options) ? q.options : []).map((o) => text(o, 200));
+    const right = options[q?.answer];
+    const kept = options.filter(Boolean).slice(0, 6);
+    const question = text(q?.question, 300);
+    if (!question || kept.length < 2 || !right) return `Question ${i + 1} : écrivez la question, au moins deux réponses, et cochez la bonne.`;
+    if (new Set(kept).size !== kept.length) return `Question ${i + 1} : deux réponses sont identiques.`;
+    quiz.push({ question, options: kept, answer: kept.indexOf(right), explanation: text(q.explanation, 500) });
+  }
+  return quiz;
+}
+
 export async function saveLesson(id: string, form: LessonForm): Promise<Result> {
   const title = text(form?.title, 140);
   const [video, pdf] = [text(form?.video, 300), text(form?.pdf, 300)];
@@ -148,16 +164,8 @@ export async function saveLesson(id: string, form: LessonForm): Promise<Result> 
   if (video && !video.startsWith(`${id}/`) && !youtubeId(video)) return fail("Le lien de la vidéo doit être un lien YouTube.");
   if (pdf && !pdf.startsWith(`${id}/`)) return fail("Envoyez à nouveau le PDF.");
 
-  const quiz: Quiz[] = [];
-  for (const [i, q] of (Array.isArray(form.quiz) ? form.quiz : []).slice(0, 20).entries()) {
-    const options = (Array.isArray(q?.options) ? q.options : []).map((o) => text(o, 200));
-    const right = options[q?.answer];
-    const kept = options.filter(Boolean).slice(0, 6);
-    const question = text(q?.question, 300);
-    if (!question || kept.length < 2 || !right) return fail(`Question ${i + 1} : écrivez la question, au moins deux réponses, et cochez la bonne.`);
-    if (new Set(kept).size !== kept.length) return fail(`Question ${i + 1} : deux réponses sont identiques.`);
-    quiz.push({ question, options: kept, answer: kept.indexOf(right), explanation: text(q.explanation, 500) });
-  }
+  const quiz = checkQuiz(form.quiz);
+  if (typeof quiz === "string") return fail(quiz);
   return act(async (db) => {
     const renamed = await db.from("lessons").update({ title }).eq("id", id).select("id").single();
     if (renamed.error) return renamed;
@@ -257,6 +265,58 @@ export async function importQuestions(course: string, pasted: string): Promise<R
 
 export async function deleteQuestion(id: string): Promise<Result> {
   return act((db) => db.from("exam_questions").delete().eq("id", id).select("id").single());
+}
+
+// ---------- Importer une formation
+
+/** Crée la formation en brouillon, ou met à jour celle du même nom si personne ne la suit. Rend les leçons dans l'ordre, pour y joindre les PDF. */
+export async function importCourse(file: CourseFile): Promise<Result & { lessons?: string[] }> {
+  const course = describe({ ...file, hours: String(file?.hours), objectives: (file?.objectives ?? []).join("\n"), skills: (file?.skills ?? []).join("\n") } as unknown as Record<string, string>);
+  if (typeof course === "string") return fail(course);
+  const slug = slugify(text(file.slug, 80) || course.title);
+  const modules = Array.isArray(file.modules) ? file.modules : [];
+  const exercises = modules.flatMap((m) => m.lessons.map((l) => ({ title: l.title, quiz: checkQuiz(l.quiz) })));
+  const wrong = exercises.find(({ quiz }) => typeof quiz === "string");
+  if (!exercises.length || wrong) return fail(wrong ? `${wrong.title}. ${wrong.quiz}` : "Ce fichier n'a pas de leçon.");
+  const questions = (file.exam?.questions ?? []).map(checkQuestion);
+  if (questions.some((q) => typeof q === "string")) return fail("Une question d'examen est incomplète.");
+
+  const lessons: string[] = [];
+  const result = await act(async (db) => {
+    const { data: category } = await db.from("categories").select("id").eq("slug", text(file.category, 80)).maybeSingle();
+    if (!category) return { error: { code: "NO_CATEGORY", message: "" } };
+    const found = await db.from("courses").select("id, is_published, enrollments(count)").eq("slug", slug).maybeSingle();
+    if (found.data && (found.data.is_published || (found.data.enrollments[0]?.count ?? 0) > 0)) return { error: { code: "IN_USE", message: "" } };
+    const exam = file.exam && { exam_count: file.exam.count, exam_minutes: file.exam.minutes, pass_percent: file.exam.pass };
+    const values = { ...course, ...exam, slug, category_id: category.id, certification: file.exam ? "exam" : "progress" };
+    const saved = await (found.data ? db.from("courses").update(values).eq("id", found.data.id) : db.from("courses").insert({ ...values, price_htg: 0 })).select("id").single();
+    if (saved.error) return saved;
+    const id = saved.data.id as string;
+
+    // Personne ne suit la formation : le programme est refait en entier.
+    const old = await db.from("modules").select("lessons(id)").eq("course_id", id);
+    const emptied = await db.from("modules").delete().eq("course_id", id);
+    if (old.error || emptied.error) return { error: old.error ?? emptied.error };
+    await removeFiles(db, old.data.flatMap((m) => m.lessons.map((l) => l.id as string)));
+    const added = await db.from("modules").insert(modules.map((m, i) => ({ course_id: id, title: text(m.title, 140), position: i + 1 }))).select("id, position");
+    if (added.error) return added;
+    const rows = modules.flatMap((m, i) => m.lessons.map((l, k) => ({ module_id: added.data.find((a) => a.position === i + 1)!.id as string, title: text(l.title, 140), position: k + 1 })));
+    const placed = await db.from("lessons").insert(rows).select("id, module_id, position");
+    if (placed.error) return placed;
+    lessons.push(...rows.map((r) => placed.data.find((l) => l.module_id === r.module_id && l.position === r.position)!.id as string));
+    const contents = await db.from("lesson_contents").insert(modules.flatMap((m) => m.lessons).map((l, i) => ({ lesson_id: lessons[i], body: text(l.body, 50_000), quiz: exercises[i].quiz })));
+    if (contents.error) return contents;
+    const cleared = await db.from("exam_questions").delete().eq("course_id", id);
+    if (cleared.error || !questions.length) return { error: cleared.error, data: { id } };
+    const asked = await db.from("exam_questions").insert(questions.map((q) => ({ ...(q as Exclude<typeof q, string>), course_id: id })));
+    return { error: asked.error, data: { id } };
+  }, { NO_CATEGORY: "La catégorie de ce fichier n'existe pas sur le site.", IN_USE: "Une formation du même nom est en ligne ou suivie par des étudiants. Archivez-la ou changez son nom d'abord." });
+  return { ...result, lessons };
+}
+
+export async function attachPdf(lesson: string, path: string): Promise<Result> {
+  if (!text(path, 300).startsWith(`${lesson}/`)) return fail("Envoyez à nouveau le PDF.");
+  return act((db) => db.from("lesson_contents").update({ pdf_path: path }).eq("lesson_id", lesson).select("lesson_id").single());
 }
 
 // ---------- Étudiants
