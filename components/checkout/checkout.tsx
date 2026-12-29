@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { LoginFields, SignupFields } from "@/components/forms/account-fields";
+import { openCurtain } from "@/components/motion/curtain";
 import type { Lang, Messages } from "@/lib/i18n";
 import type { Purchase } from "@/lib/orders";
 import { PaymentCheck } from "./payment-check";
@@ -105,7 +106,7 @@ export function Checkout({ t, auth, lang, slug, title, duration, price, free, re
                     <button type="button" onClick={() => window.print()} className="link mt-2 inline-flex min-h-11 cursor-pointer items-center self-start print:hidden">{t.print}</button>
                   </dl>
                 )}
-                <Link href={next} className="btn mt-8 min-h-14 font-sans text-lg">{free ? t.startCourse : t.openSpace}</Link>
+                <Link href={next} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openCurtain({ href: next, line: name ? fill(t.welcome, values) : t.welcomeAnyone, title }); }} className="btn mt-8 min-h-14 font-sans text-lg print:hidden">{free ? t.startCourse : t.openSpace}</Link>
               </>
             )}
           </div>

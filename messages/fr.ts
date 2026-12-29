@@ -78,6 +78,8 @@ export const fr = {
     thanks: "Merci.",
     loginText: "Connectez-vous, puis vous passez directement à la suite.",
     doneFree: "Votre formation est ouverte. Vous pouvez commencer tout de suite.",
+    welcome: "Bienvenue, {name}.",
+    welcomeAnyone: "Bienvenue.",
     openSpace: "Voir mon espace",
     startCourse: "Commencer",
     pay: "Payez votre formation",
@@ -101,7 +103,7 @@ export const fr = {
     demo: "Démonstration : aucun e-mail n’est envoyé et aucun compte n’est créé. Ne mettez pas un vrai mot de passe. Pour essayer, entrez six chiffres au choix.",
   },
   auth: { login: "Connexion", loginSubmit: "Se connecter", signup: "Créer un compte", signupText: "L’inscription est gratuite.", signupSubmit: "Créer mon compte", reset: "Mot de passe oublié", resetText: "Entrez votre e-mail pour recevoir un lien de réinitialisation.", resetSubmit: "Recevoir le lien", firstName: "Prénom", lastName: "Nom", email: "E-mail", phone: "Téléphone", phoneHint: "Au moins huit chiffres, par exemple 3812 3456.", password: "Mot de passe", passwordHint: "8 caractères ou plus.", country: "Pays", language: "Langue préférée", forgot: "Mot de passe oublié ?", noAccount: "Pas encore de compte ? S’inscrire", hasAccount: "Déjà un compte ? Se connecter", demoDone: "Démonstration : rien n’a été envoyé. Les comptes ouvriront à l’étape 3.", openDemo: "Voir l’espace étudiant de démonstration" },
-  space: { space: "Espace étudiant", language: "Langue", hello: "Bonjour !", welcome: "Reprenez là où vous vous êtes arrêté.", home: "Accueil", courses: "Mes formations", coursesShort: "Cours", results: "Résultats", certificates: "Certificats", profile: "Profil", done: "terminé", start: "Commencer", resume: "Reprendre", review: "Revoir", browse: "Trouver une autre formation", passed: "Réussi", todo: "À faire", noCertificate: "Vous n’avez pas encore de certificat. Terminez une formation pour en obtenir un.", save: "Enregistrer" },
+  space: { paidOn: "{amount} payés le {date}.", lessonsSoon: "Les leçons de cette formation arrivent bientôt.", seeCourse: "Voir la formation", space: "Espace étudiant", language: "Langue", hello: "Bonjour !", welcome: "Reprenez là où vous vous êtes arrêté.", home: "Accueil", courses: "Mes formations", coursesShort: "Cours", results: "Résultats", certificates: "Certificats", profile: "Profil", done: "terminé", start: "Commencer", resume: "Reprendre", review: "Revoir", browse: "Trouver une autre formation", passed: "Réussi", todo: "À faire", noCertificate: "Vous n’avez pas encore de certificat. Terminez une formation pour en obtenir un.", save: "Enregistrer" },
   player: { lesson: "Leçon", finish: "Leçon terminée", completed: "Leçon terminée", next: "Leçon suivante", pdf: "Télécharger le PDF", right: "Bonne réponse.", wrong: "Ce n’est pas ça.", retry: "Relisez la leçon et essayez encore.", saved: "Votre progression est enregistrée automatiquement." },
   footer: { credit: "Site développé par", launch: "Lancement prévu en 2027." },
 };

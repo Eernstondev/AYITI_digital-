@@ -28,6 +28,9 @@
   summary {
     cursor: pointer;
   }
+  body:has([data-curtain]) {
+    overflow: hidden;
+  }
   /* Menu ouvert sur téléphone : la page derrière ne défile pas. */
   @media (width < 64rem) {
     body:has(header [aria-expanded="true"]) {
@@ -93,6 +96,39 @@
 }
 @utility sweep {
   animation: sweep 1.4s ease-in-out infinite;
+}
+/* Rideau plein écran entre l'achat et l'espace étudiant. */
+@keyframes curtain-in {
+  from {
+    transform: translateY(101%);
+  }
+}
+@utility curtain-in {
+  animation: curtain-in 0.7s cubic-bezier(0.7, 0, 0.2, 1) backwards;
+}
+@keyframes curtain-out {
+  to {
+    transform: translateY(-101%);
+  }
+}
+@utility curtain-out {
+  animation: curtain-out 0.75s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+@keyframes rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+@utility rise {
+  animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes fill-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+@utility fill-line {
+  animation: fill-line 1.3s 0.9s cubic-bezier(0.6, 0, 0.2, 1) backwards;
 }
 @utility wrap {
   @apply mx-auto w-full max-w-6xl px-6;

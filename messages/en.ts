@@ -80,6 +80,8 @@ export const en: Messages = {
     thanks: "Thank you.",
     loginText: "Log in, then you go straight on.",
     doneFree: "Your course is open. You can start right away.",
+    welcome: "Welcome, {name}.",
+    welcomeAnyone: "Welcome.",
     openSpace: "See my space",
     startCourse: "Start",
     pay: "Pay for your course",
@@ -103,7 +105,7 @@ export const en: Messages = {
     demo: "Demo: no email is sent and no account is created. Do not enter a real password. To try it, enter any six digits.",
   },
   auth: { login: "Log in", loginSubmit: "Log in", signup: "Create an account", signupText: "Signing up is free.", signupSubmit: "Create my account", reset: "Forgot password", resetText: "Enter your email to receive a reset link.", resetSubmit: "Send the link", firstName: "First name", lastName: "Last name", email: "Email", phone: "Phone", phoneHint: "At least eight digits, for example 3812 3456.", password: "Password", passwordHint: "8 characters or more.", country: "Country", language: "Preferred language", forgot: "Forgot your password?", noAccount: "No account yet? Sign up", hasAccount: "Already have an account? Log in", demoDone: "Demo: nothing was sent. Accounts open in step 3.", openDemo: "See the demo student space" },
-  space: { space: "Student space", language: "Language", hello: "Hello!", welcome: "Pick up where you left off.", home: "Home", courses: "My courses", coursesShort: "Courses", results: "Results", certificates: "Certificates", profile: "Profile", done: "complete", start: "Start", resume: "Resume", review: "Review", browse: "Find another course", passed: "Passed", todo: "To do", noCertificate: "You have no certificate yet. Complete a course to earn one.", save: "Save" },
+  space: { paidOn: "{amount} paid on {date}.", lessonsSoon: "The lessons for this course are coming soon.", seeCourse: "See the course", space: "Student space", language: "Language", hello: "Hello!", welcome: "Pick up where you left off.", home: "Home", courses: "My courses", coursesShort: "Courses", results: "Results", certificates: "Certificates", profile: "Profile", done: "complete", start: "Start", resume: "Resume", review: "Review", browse: "Find another course", passed: "Passed", todo: "To do", noCertificate: "You have no certificate yet. Complete a course to earn one.", save: "Save" },
   player: { lesson: "Lesson", finish: "Mark as complete", completed: "Lesson complete", next: "Next lesson", pdf: "Download the PDF", right: "Correct.", wrong: "Not quite.", retry: "Read the lesson again and retry.", saved: "Your progress is saved automatically." },
   footer: { credit: "Site developed by", launch: "Launch planned for 2027." },
 };
