@@ -38,7 +38,10 @@ export function Curtain() {
 
   useEffect(() => {
     if (!scene || pathname !== scene.href) return;
-    const leave = setTimeout(() => setLeaving(true), 350);
+    const leave = setTimeout(() => {
+      window.scrollTo(0, 0);
+      setLeaving(true);
+    }, 350);
     const end = setTimeout(() => setScene(undefined), 1500);
     return () => {
       clearTimeout(leave);
