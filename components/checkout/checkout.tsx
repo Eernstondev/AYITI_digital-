@@ -5,25 +5,26 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { LoginFields, SignupFields } from "@/components/forms/account-fields";
 import type { Lang, Messages } from "@/lib/i18n";
 
-type Step = "signup" | "login" | "pay" | "done";
+type Step = "signup" | "code" | "login" | "pay" | "done";
 type Props = { t: Messages["checkout"]; auth: Messages["auth"]; lang: Lang; title: string; price: string; free: boolean; back: string; next: string };
 
 const providers = { moncash: "MonCash", natcash: "NatCash" };
 const fill = (text: string, values: Record<string, string>) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
 
-/** Parcours d'achat : compte, puis paiement du cours choisi. Démonstration : rien n'est envoyé ni enregistré. */
+/** Parcours d'achat : compte, code reçu par e-mail, puis paiement du cours choisi. Démonstration : rien n'est envoyé ni enregistré. */
 export function Checkout({ t, auth, lang, title, price, free, back, next }: Props) {
   const [step, setStep] = useState<Step>("signup");
-  const [name, setName] = useState("");
+  const [info, setInfo] = useState<Record<string, string>>();
   const [provider, setProvider] = useState<keyof typeof providers>("moncash");
   const heading = useRef<HTMLHeadingElement>(null);
+  const code = useRef<HTMLInputElement>(null);
   const [moved, setMoved] = useState(false);
 
   // La page remonte et le curseur se place sur la nouvelle étape.
   useEffect(() => {
     if (!moved) return;
     window.scrollTo(0, 0);
-    heading.current?.focus({ preventScroll: true });
+    (step === "code" ? code : heading).current?.focus({ preventScroll: true });
   }, [step, moved]);
 
   const go = (to: Step) => {
@@ -32,15 +33,26 @@ export function Checkout({ t, auth, lang, title, price, free, back, next }: Prop
   };
   const enter = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setName(String(new FormData(e.currentTarget).get("first_name") ?? "").trim());
-    go(free ? "done" : "pay");
+    if (step === "signup") {
+      const form = new FormData(e.currentTarget);
+      form.delete("password");
+      setInfo(Object.fromEntries([...form].map(([key, value]) => [key, String(value).trim()])));
+      go("code");
+    } else {
+      if (step === "login") setInfo(undefined);
+      go(free ? "done" : "pay");
+    }
   };
 
   const account = step === "signup" || step === "login";
-  const position = account ? 1 : 2;
-  const total = free ? 1 : 2;
-  const values = { name, price, provider: providers[provider] };
-  const heads = { signup: auth.signup, login: auth.login, pay: fill(t.pay, values), done: name ? fill(t.done, values) : t.thanks };
+  // Avec un compte existant, il n'y a pas de code à entrer.
+  const steps: Step[] = step === "login" || (step === "pay" && !info) ? ["login"] : ["signup", "code"];
+  if (!free) steps.push("pay");
+  const total = steps.length;
+  const position = steps.indexOf(step) + 1;
+  const name = info?.first_name ?? "";
+  const values = { name, email: info?.email ?? "", price, provider: providers[provider] };
+  const heads = { signup: auth.signup, code: t.code, login: auth.login, pay: fill(t.pay, values), done: name ? fill(t.done, values) : t.thanks };
 
   return (
     <div className="overflow-x-clip pb-20 sm:pb-28">
@@ -48,7 +60,7 @@ export function Checkout({ t, auth, lang, title, price, free, back, next }: Prop
       <div key={step} className={moved ? "arrive" : undefined}>
         <p className="wrap mt-8 mb-6 text-lg sm:mt-16">
           <Link href={back} className="link inline-flex min-h-11 items-center">{title}</Link>
-          <span className="block text-body">{price}{step !== "done" && !free && `, ${fill(t.step, { n: String(position), total: String(total) })}`}</span>
+          <span className="block text-body">{price}{step !== "done" && total > 1 && `, ${fill(t.step, { n: String(position), total: String(total) })}`}</span>
         </p>
         <h1 ref={heading} tabIndex={-1} className="wrap title outline-none [overflow-wrap:anywhere]">{heads[step]}</h1>
 
@@ -57,11 +69,20 @@ export function Checkout({ t, auth, lang, title, price, free, back, next }: Prop
             <div className="max-w-lg">
               <p className="letter mb-10">{step === "signup" ? auth.signupText : t.loginText}</p>
               <form onSubmit={enter} className="flex flex-col gap-5">
-                {step === "signup" ? <SignupFields t={auth} lang={lang} /> : <LoginFields t={auth} />}
+                {step === "signup" ? <SignupFields t={auth} lang={lang} values={info} /> : <LoginFields t={auth} />}
                 <button className="btn min-h-14 text-lg">{step === "signup" ? auth.signupSubmit : auth.loginSubmit}</button>
               </form>
               <button type="button" onClick={() => go(step === "signup" ? "login" : "signup")} className="link mt-6 inline-flex min-h-11 cursor-pointer items-center text-left">{step === "signup" ? auth.hasAccount : auth.noAccount}</button>
             </div>
+          )}
+
+          {step === "code" && (
+            <form onSubmit={enter} className="flex max-w-lg flex-col items-start gap-5">
+              <p className="letter mb-4 [overflow-wrap:anywhere]">{fill(t.codeText, values)}</p>
+              <input ref={code} aria-label={t.code} onChange={(e) => { if (/^\d{6}$/.test(e.target.value)) e.target.form?.requestSubmit(); }} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" title={t.codeHint} maxLength={6} required className="field h-20 text-center text-4xl font-bold tracking-[0.2em]" />
+              <button className="btn min-h-14 w-full text-lg">{t.confirm}</button>
+              <button type="button" onClick={() => go("signup")} className="link inline-flex min-h-11 cursor-pointer items-center">{t.changeEmail}</button>
+            </form>
           )}
 
           <div className="max-w-[44rem] font-serif text-xl leading-[1.6] sm:text-2xl">
