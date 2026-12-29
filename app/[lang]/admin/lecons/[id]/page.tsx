@@ -19,10 +19,10 @@ export default async function AdminLesson({ params }: PageProps<"/[lang]/admin/l
   if (!data) notFound();
   const { course } = data.module;
   return (
-    <>
+    <div className="space">
       <Link href={`${base}/formations/${course.id}`} className="link mb-6 inline-flex min-h-11 items-center gap-2"><ArrowLeft aria-hidden className="size-5" />{course.title}</Link>
-      <Heading>{data.title}</Heading>
+      <Heading action={<Link href={`${base}/lecons/${id}/apercu`} className="btn-line">Voir comme un étudiant</Link>}>{data.title}</Heading>
       <LessonForm id={id} title={data.title} body={data.content?.body ?? ""} video={data.content?.video_path ?? ""} pdf={data.content?.pdf_path ?? ""} quiz={data.content?.quiz ?? []} />
-    </>
+    </div>
   );
 }

@@ -19,7 +19,7 @@ export function Choice({ label, options, ...props }: ComponentProps<"select"> & 
   );
 }
 export function Heading({ children, action }: { children: ReactNode; action?: ReactNode }) {
-  return <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><h1 className="text-4xl [overflow-wrap:anywhere] sm:text-5xl">{children}</h1>{action}</div>;
+  return <div className="mb-10 flex flex-wrap items-end justify-between gap-5"><h1 className="text-[12vw] leading-none tracking-[-0.05em] [overflow-wrap:anywhere] sm:text-7xl">{children}</h1>{action}</div>;
 }
 export function Table({ head, rows, empty }: { head: string[]; rows: ReactNode[][]; empty: string }) {
   if (rows.length === 0) return <p className="font-serif text-xl text-body">{empty}</p>;

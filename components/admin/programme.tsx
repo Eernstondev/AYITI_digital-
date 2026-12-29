@@ -6,6 +6,7 @@ import type { FormEvent } from "react";
 import { useAdmin } from "@/hooks/use-admin";
 import { addItem, deleteItem, moveItem, renameModule } from "@/lib/actions/admin";
 import type { Module } from "@/lib/types";
+import { useConfirm } from "./confirm";
 import { Notice } from "./parts";
 
 type Kind = "module" | "lesson";
@@ -13,6 +14,7 @@ type Kind = "module" | "lesson";
 /** Modules et leçons d'une formation : ajouter, renommer, déplacer, supprimer. */
 export function Programme({ course, modules, base }: { course: string; modules: Module[]; base: string }) {
   const { busy, message, run } = useAdmin();
+  const [confirm, dialog] = useConfirm();
   const add = (kind: Kind, parent: string) => async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -25,7 +27,10 @@ export function Programme({ course, modules, base }: { course: string; modules: 
         <button type="button" disabled={busy || first} aria-label={`Monter ${title}`} onClick={() => run(() => moveItem(kind, id, -1), "Déplacé.")} className={button}><ArrowUp aria-hidden className="size-5" /></button>
         <button type="button" disabled={busy || last} aria-label={`Descendre ${title}`} onClick={() => run(() => moveItem(kind, id, 1), "Déplacé.")} className={button}><ArrowDown aria-hidden className="size-5" /></button>
         <button type="button" disabled={busy} aria-label={`Supprimer ${title}`} className={button}
-          onClick={() => window.confirm(kind === "module" ? `Supprimer « ${title} » et toutes ses leçons ? C'est définitif.` : `Supprimer « ${title} » ? C'est définitif.`) && run(() => deleteItem(kind, id), "Supprimé.")}><Trash2 aria-hidden className="size-5" /></button>
+          onClick={async () => {
+            const text = <p>{kind === "module" ? "Le module et toutes ses leçons seront effacés" : "La leçon, sa vidéo, son PDF et son exercice seront effacés"} pour toujours, aussi chez les étudiants déjà inscrits.</p>;
+            if (await confirm({ title: `Supprimer « ${title} » ?`, text, action: "Supprimer" })) run(() => deleteItem(kind, id), "Supprimé.");
+          }}><Trash2 aria-hidden className="size-5" /></button>
       </span>
     );
   };
@@ -38,6 +43,7 @@ export function Programme({ course, modules, base }: { course: string; modules: 
   return (
     <div className="flex flex-col gap-10">
       <Notice message={message} />
+      {dialog}
       {modules.map((mod, i) => (
         <section key={mod.id} aria-label={mod.title}>
           <div className="mb-3 flex items-center gap-2">

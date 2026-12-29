@@ -153,6 +153,17 @@
 @utility cover-out {
   animation: cover-out 0.65s 0.05s cubic-bezier(0.7, 0, 0.2, 1) both;
 }
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
 @utility space {
   @apply mx-auto max-w-5xl px-5 py-8 sm:py-12 lg:px-10;
 }

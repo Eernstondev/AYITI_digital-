@@ -10,19 +10,20 @@ import { youtubeId } from "@/lib/video";
 
 type Props = {
   t: Messages["player"]; lang: Lang; id: string; title: string; video: string | null; pdf: string | null; quiz: Quiz[];
-  done: boolean; next?: string; back: string; children: React.ReactNode;
+  done: boolean; next?: string; back: string; preview?: boolean; children: React.ReactNode;
 };
 
-export function LessonView({ t, lang, id, title, video, pdf, quiz, done, next, back, children }: Props) {
+export function LessonView({ t, lang, id, title, video, pdf, quiz, done, next, back, preview = false, children }: Props) {
   const [state, setState] = useState<"open" | "busy" | "done" | "error">(done ? "done" : "open");
   const [right, setRight] = useState<number[]>([]);
   const youtube = video && youtubeId(video);
 
   useEffect(() => {
-    openLesson(id).catch(() => null);
-  }, [id]);
+    if (!preview) openLesson(id).catch(() => null);
+  }, [id, preview]);
 
   async function finish() {
+    if (preview) return setState("done");
     setState("busy");
     setState((await finishLesson(id, lang).catch(() => false)) ? "done" : "error");
   }

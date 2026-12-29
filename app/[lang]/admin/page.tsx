@@ -1,41 +1,94 @@
 import Link from "next/link";
-import { Heading } from "@/components/admin/parts";
-import { requireStaff } from "@/lib/admin";
+import { SalesBars } from "@/components/admin/sales-bars";
+import { Greeting } from "@/components/home/greeting";
+import { formatDate, requireStaff } from "@/lib/admin";
 import { formatPrice } from "@/lib/format";
 import { getLang } from "@/lib/i18n";
+import { getProfile } from "@/lib/learning";
+
+type Overview = {
+  sales: { total: number; count: number; month: number; days: { day: string; amount: number }[]; recent: { user_id: string; name: string; title: string; amount: number; at: string }[] } | null;
+  students: number; new_students: number; waiting: number; drafts: number; empty: number;
+  top: { id: string; title: string; students: number }[];
+};
+const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 
 export default async function AdminHome({ params }: PageProps<"/[lang]/admin">) {
   const base = `/${await getLang(params)}/admin`;
   const db = await requireStaff();
-  const count = { count: "exact", head: true } as const;
-  const [sales, courses, students, waiting, empty] = await Promise.all([
-    db.from("orders").select("amount_htg").eq("status", "paid"),
-    db.from("courses").select("id", count).eq("is_published", true),
-    db.from("profiles").select("id", count),
-    db.from("payments").select("id", count).eq("status", "pending"),
-    db.from("lessons").select("id", count).eq("is_ready", false),
-  ]);
-  const total = (sales.data ?? []).reduce((sum, o) => sum + o.amount_htg, 0);
-  const cards = [
-    ["formations", "Formations publiées", courses.count],
-    ["formations", "Leçons à écrire", empty.count],
-    ["etudiants", "Comptes", students.count],
-    ["paiements", "Paiements à vérifier", waiting.count],
-  ] as const;
+  const [{ data, error }, profile] = await Promise.all([db.rpc("admin_overview"), getProfile()]);
+  if (error) throw new Error(error.message);
+  const { sales, ...o } = data as Overview;
+  const todo = [
+    o.waiting > 0 && { href: "/paiements", strong: plural(o.waiting, "paiement", "paiements"), text: "à vérifier." },
+    o.empty > 0 && { href: "/formations", strong: plural(o.empty, "formation publiée", "formations publiées"), text: "sans leçon, donc pas encore en vente." },
+    o.drafts > 0 && { href: "/formations?vue=brouillons", strong: plural(o.drafts, "brouillon", "brouillons"), text: "à finir ou à publier." },
+  ].filter((item) => item !== false);
+
   return (
-    <>
-      <Heading>Vue d&apos;ensemble</Heading>
-      <Link href={`${base}/paiements`} className="block bg-brand p-6 text-white transition-colors hover:bg-ink sm:p-9">
-        <span className="text-lg">{sales.data?.length ?? 0} vente{(sales.data?.length ?? 0) > 1 && "s"}</span>
-        <strong className="mt-1 block text-[11vw] leading-none tracking-[-0.045em] sm:text-7xl">{formatPrice(total)}</strong>
-      </Link>
-      <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {cards.map(([slug, label, value]) => (
-          <Link key={label} href={`${base}/${slug}`} className="bg-soft p-5 transition-colors hover:bg-ink hover:text-white">
-            <strong className="block text-4xl tracking-[-0.03em]">{value ?? "?"}</strong><span className="mt-2 block">{label}</span>
-          </Link>
-        ))}
+    <div className="pt-10 pb-16 sm:pt-16">
+      <h1 className="px-5 text-[13vw] leading-[0.95] tracking-[-0.05em] [overflow-wrap:anywhere] sm:text-7xl lg:px-10">
+        <Greeting morning="Bonjour," evening="Bonsoir," /><span className="block">{profile?.first_name || "l'équipe"}.</span>
+      </h1>
+
+      {sales && (
+        <Link href={`${base}/paiements`} className="unfold mt-9 ml-5 block bg-brand px-5 py-7 text-white transition-colors hover:bg-ink sm:mt-12 sm:px-9 sm:py-10 lg:ml-10 focus-visible:-outline-offset-8 focus-visible:outline-white">
+          <span className="block font-serif text-xl sm:text-2xl">Ventes de ce mois</span>
+          <strong className="mt-2 block text-[14vw] leading-none tracking-[-0.05em] sm:text-[clamp(4rem,8vw,7.5rem)]">{formatPrice(sales.month)}</strong>
+          <span className="mt-4 block text-lg">{formatPrice(sales.total)} depuis le début, en {plural(sales.count, "vente", "ventes")}.</span>
+          <SalesBars days={sales.days} />
+        </Link>
+      )}
+
+      <div className="px-5 lg:px-10">
+        <p className="letter mt-10">
+          <Link href={`${base}/etudiants`} className="link font-semibold">{plural(o.students, "compte", "comptes")}</Link>
+          {o.new_students > 0 ? `, dont ${plural(o.new_students, "nouveau", "nouveaux")} cette semaine.` : ", aucun nouveau cette semaine."}
+        </p>
+
+        {todo.length > 0 && (
+          <section className="mt-14">
+            <span aria-hidden className="mark" />
+            <h2 className="mt-8 mb-4 text-3xl">À faire</h2>
+            <ul className="letter">
+              {todo.map(({ href, strong, text }) => <li key={href} className="py-1.5"><Link href={`${base}${href}`} className="link font-semibold">{strong}</Link> {text}</li>)}
+            </ul>
+          </section>
+        )}
+
+        <div className="mt-16 grid gap-14 lg:grid-cols-2 lg:gap-10">
+          {sales && sales.recent.length > 0 && (
+            <section>
+              <h2 className="mb-5 text-3xl">Dernières ventes</h2>
+              <ul className="flex flex-col gap-2">
+                {sales.recent.map((sale) => (
+                  <li key={sale.at}>
+                    <Link href={`${base}/etudiants/${sale.user_id}`} className="group flex items-center justify-between gap-4 bg-soft px-5 py-4 transition-colors hover:bg-ink hover:text-white">
+                      <span className="min-w-0"><strong className="block">{sale.name || "Sans nom"}</strong><span className="text-body group-hover:text-white">{sale.title}</span></span>
+                      <span className="shrink-0 text-right"><strong className="block">{formatPrice(sale.amount)}</strong><span className="text-body group-hover:text-white">{formatDate(sale.at)}</span></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {o.top.length > 0 && (
+            <section>
+              <h2 className="mb-5 text-3xl">Les plus suivies</h2>
+              <ol className="flex flex-col gap-2">
+                {o.top.map((course) => (
+                  <li key={course.id}>
+                    <Link href={`${base}/formations/${course.id}`} className="relative flex min-h-[4.75rem] items-center justify-between gap-4 bg-soft px-5 py-4 transition-colors hover:bg-ink hover:text-white">
+                      <span aria-hidden className="absolute bottom-0 left-0 h-1 bg-brand" style={{ width: `${(course.students / o.top[0].students) * 100}%` }} />
+                      <strong className="min-w-0">{course.title}</strong><span className="shrink-0">{plural(course.students, "étudiant", "étudiants")}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </div>
       </div>
-    </>
+    </div>
   );
 }

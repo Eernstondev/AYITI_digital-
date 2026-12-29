@@ -4,10 +4,12 @@ import { Field } from "@/components/forms/field";
 import { readForm, useAdmin } from "@/hooks/use-admin";
 import { addCategory, deleteCategory, saveCategory } from "@/lib/actions/admin";
 import type { Category } from "@/lib/types";
+import { useConfirm } from "./confirm";
 import { Notice } from "./parts";
 
 export function Categories({ items }: { items: (Category & { id: string })[] }) {
   const { busy, message, run } = useAdmin();
+  const [confirm, dialog] = useConfirm();
   const fields = (name?: Category["name"]) => (
     <div className="grid gap-3 sm:grid-cols-3">
       <Field label="Français" name="fr" defaultValue={name?.fr} required maxLength={60} />
@@ -18,12 +20,13 @@ export function Categories({ items }: { items: (Category & { id: string })[] }) 
   return (
     <div className="flex flex-col gap-4">
       <Notice message={message} />
+      {dialog}
       {items.map(({ id, name }) => (
         <form key={id} className="flex flex-col gap-4 bg-soft p-5" onSubmit={(e) => { e.preventDefault(); const form = readForm(e.currentTarget); run(() => saveCategory(id, form)); }}>
           {fields(name)}
           <div className="flex gap-6">
             <button disabled={busy} className="link min-h-11 cursor-pointer">Enregistrer</button>
-            <button type="button" disabled={busy} onClick={() => window.confirm(`Supprimer la catégorie « ${name.fr} » ?`) && run(() => deleteCategory(id), "Supprimée.")} className="link min-h-11 cursor-pointer">Supprimer</button>
+            <button type="button" disabled={busy} onClick={async () => { if (await confirm({ title: `Supprimer « ${name.fr} » ?`, text: <p>Une catégorie qui contient encore des formations ne sera pas supprimée.</p>, action: "Supprimer" })) run(() => deleteCategory(id), "Supprimée."); }} className="link min-h-11 cursor-pointer">Supprimer</button>
           </div>
         </form>
       ))}

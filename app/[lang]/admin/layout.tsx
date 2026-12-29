@@ -9,9 +9,9 @@ export const metadata: Metadata = { title: "Administration", robots: { index: fa
 export default async function AdminLayout({ children, params }: LayoutProps<"/[lang]/admin">) {
   if (!(await getStaff())) notFound();
   return (
-    <div className="flex-1 lg:grid lg:grid-cols-[15rem_1fr]">
+    <div className="flex-1 pb-20 lg:grid lg:grid-cols-[16rem_1fr] lg:pb-0">
       <AdminNav lang={await getLang(params)} />
-      <main className="mx-auto w-full max-w-5xl min-w-0 px-5 py-8 sm:py-12 lg:px-10">{children}</main>
+      <main className="min-w-0 overflow-x-clip">{children}</main>
     </div>
   );
 }
