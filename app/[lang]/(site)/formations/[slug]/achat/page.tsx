@@ -25,6 +25,8 @@ export default async function CheckoutPage({ params }: PageProps<"/[lang]/format
   return (
     <Checkout
       t={m.checkout}
+      auth={m.auth}
+      lang={lang}
       title={course.title}
       price={free ? m.course.free : formatPrice(course.price)}
       free={free}
