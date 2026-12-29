@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { type CheckResult, checkPayment } from "@/lib/actions/payment";
 import type { Messages } from "@/lib/i18n";
-import type { Purchase } from "@/lib/orders";
+import type { Receipt } from "@/lib/learning";
 
 const TRIES = 8;
 const WAIT = 4000;
 
 /** Interroge le serveur jusqu'à la réponse de MonCash ou NatCash. */
-export function PaymentCheck({ t, slug, onPaid, onFailed }: { t: Messages["checkout"]; slug: string; onPaid: (receipt: Purchase) => void; onFailed: () => void }) {
+export function PaymentCheck({ t, slug, onPaid, onFailed }: { t: Messages["checkout"]; slug: string; onPaid: (receipt: Receipt, name: string) => void; onFailed: () => void }) {
   const [round, setRound] = useState(0);
   const [waiting, setWaiting] = useState(true);
 
@@ -19,7 +19,7 @@ export function PaymentCheck({ t, slug, onPaid, onFailed }: { t: Messages["check
     const ask = async (left: number) => {
       const result: CheckResult = await checkPayment(slug).catch(() => ({ status: "pending" }));
       if (stopped) return;
-      if (result.status === "paid") onPaid(result.receipt);
+      if (result.status === "paid") onPaid(result.receipt, result.name);
       else if (result.status === "failed") onFailed();
       else if (left > 1) timer = setTimeout(ask, WAIT, left - 1);
       else setWaiting(false);

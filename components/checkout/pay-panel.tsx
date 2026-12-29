@@ -9,11 +9,11 @@ export const providers = { moncash: "MonCash", natcash: "NatCash" };
 type Provider = keyof typeof providers;
 type Props = {
   t: Messages["checkout"]; lang: Lang; slug: string; title: string; duration: string; price: string;
-  customer: Record<string, string>; notice?: string; onPaid: () => void;
+  notice?: string; onPaid: () => void; onLogin: () => void;
 };
 
 /** Choix de MonCash ou NatCash, puis départ vers la page de paiement sécurisée. */
-export function PayPanel({ t, lang, slug, title, duration, price, customer, notice, onPaid }: Props) {
+export function PayPanel({ t, lang, slug, title, duration, price, notice, onPaid, onLogin }: Props) {
   const [provider, setProvider] = useState<Provider>("moncash");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(notice);
@@ -30,9 +30,10 @@ export function PayPanel({ t, lang, slug, title, duration, price, customer, noti
     setBusy(true);
     setError(undefined);
     try {
-      const result = await startPayment({ slug, lang, method: provider, name: customer.first_name ? `${customer.first_name} ${customer.last_name ?? ""}` : "", email: customer.email ?? "", phone: customer.phone ?? "" });
+      const result = await startPayment(slug, lang, provider);
       if ("url" in result) return window.location.assign(result.url);
       if ("paid" in result) return onPaid();
+      if ("login" in result) return onLogin();
     } catch {
       // Connexion coupée : même message que pour un refus.
     }

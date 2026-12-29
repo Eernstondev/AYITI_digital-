@@ -25,10 +25,10 @@ export function SignupFields({ t, lang, values = {} }: { t: Auth; lang: Lang; va
   );
 }
 
-export function LoginFields({ t }: { t: Auth }) {
+export function LoginFields({ t, email }: { t: Auth; email?: string }) {
   return (
     <>
-      <Field label={t.email} name="email" type="email" autoComplete="email" required />
+      <Field label={t.email} name="email" type="email" autoComplete="email" defaultValue={email} required />
       <Field label={t.password} name="password" type="password" autoComplete="current-password" required />
     </>
   );
