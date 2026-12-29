@@ -19,7 +19,7 @@ export function StudentNav({ lang, t }: { lang: Lang; t: Messages["space"] }) {
   ];
   return (
     <div className="flex items-center justify-between border-b border-line bg-white p-4 lg:flex-col lg:items-stretch lg:justify-start lg:gap-8 lg:border-r lg:border-b-0 lg:p-5">
-      <Logo lang={lang} />
+      <Logo lang={lang} name="AD Academy" />
       <nav aria-label={t.space} className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-line bg-white lg:static lg:flex lg:flex-col lg:gap-1 lg:border-0">
         {items.map(({ path, label, icon: Icon }) => {
           const href = `/${lang}/espace${path}`;
