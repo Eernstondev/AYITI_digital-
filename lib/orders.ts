@@ -14,8 +14,10 @@ export type Order = {
 export type Purchase = { slug: string; transaction: string; amount: number; method: string; name: string; date: string };
 
 async function read<T>(name: string) {
+  // Lire les cookies en premier : la page est ainsi calculée à chaque visite, jamais à la compilation.
+  const cookie = (await cookies()).get(name)?.value;
   const keys = tranzakKeys();
-  return keys && unseal<T>((await cookies()).get(name)?.value, keys.secret);
+  return keys && unseal<T>(cookie, keys.secret);
 }
 async function write(name: string, value: unknown, maxAge: number) {
   const keys = tranzakKeys();
