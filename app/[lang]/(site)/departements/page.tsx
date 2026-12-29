@@ -8,7 +8,7 @@ export default async function DepartmentsPage({ params }: PageProps<"/[lang]/dep
   return (
     <>
       <PageIntro title={t.title} text={t.text} />
-      <div className="wrap pb-32"><DepartmentList lang={lang} items={t.items} as="h2" /></div>
+      <div className="wrap py-16 lg:py-24"><DepartmentList lang={lang} items={t.items} as="h2" /></div>
     </>
   );
 }

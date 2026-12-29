@@ -34,9 +34,9 @@ export default async function DepartmentPage({ params }: Props) {
 
   return (
     <>
-      <PageIntro title={department.name} text={item.intro} />
-      <div className="wrap">
-        <dl className="border-b border-line">
+      <PageIntro title={department.name} text={item.intro} tint={department.tint} />
+      <div className="wrap pt-12 lg:pt-16">
+        <dl className="border-b border-line *:first:border-0">
           {item.work.map((w) => (
             <div key={w.title} className="grid gap-1.5 border-t border-line py-8 md:grid-cols-[1fr_1.6fr] md:gap-12">
               <dt className="font-head text-xl font-medium tracking-tight">{w.title}</dt>
@@ -49,7 +49,7 @@ export default async function DepartmentPage({ params }: Props) {
           <CourseList courses={courses} lang={lang} m={m} />
           <p className="mt-6 text-sm text-body">{m.demo.banner}</p>
         </section>
-        <p className="py-24 text-body">{t.next}<br /><Link href={`/${lang}/departements/${next.slug}`} className="link mt-1 inline-block font-head text-2xl font-medium tracking-tight text-navy">{next.name}</Link></p>
+        <p className="py-24 text-body">{t.next}<br /><Link href={`/${lang}/departements/${next.slug}`} className="link mt-1 inline-block font-head text-2xl font-medium tracking-tight">{next.name}</Link></p>
       </div>
     </>
   );

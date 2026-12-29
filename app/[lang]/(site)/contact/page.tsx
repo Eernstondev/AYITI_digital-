@@ -8,7 +8,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
   return (
     <>
       <PageIntro title={m.contact.title} text={m.contact.text} />
-      <div className="wrap pb-28">
+      <div className="wrap pt-16 pb-28">
         <div className="max-w-xl">
           <DemoForm submit={m.contact.submit} done={m.contact.done}>
             <Field label={m.auth.firstName} name="name" autoComplete="name" required />

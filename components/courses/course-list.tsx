@@ -8,9 +8,9 @@ export function CourseList({ courses, lang, m, as: Title = "h3" }: { courses: Co
   return (
     <ul className="border-b border-line">
       {courses.map((c) => (
-        <li key={c.slug} className="group relative flex flex-col gap-1 border-t border-line py-6 transition-colors hover:border-navy sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+        <li key={c.slug} className="group relative flex flex-col gap-1 border-t border-line py-6 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
           <Title className="text-xl sm:text-2xl">
-            <Link href={`/${lang}/formations/${c.slug}`} className="after:absolute after:inset-0">{c.title}</Link>
+            <Link href={`/${lang}/formations/${c.slug}`} className="transition-colors group-hover:text-blue after:absolute after:inset-0">{c.title}</Link>
           </Title>
           <p className="shrink-0 text-body">{m.levels[c.level]}, {formatDuration(c.hours)}<span className="ml-6 inline-block text-navy sm:ml-0 sm:w-32 sm:text-right">{c.price === 0 ? m.course.free : formatPrice(c.price)}</span></p>
         </li>

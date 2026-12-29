@@ -14,25 +14,27 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
-      <section className="wrap pt-20 pb-28 sm:pt-32 lg:pt-44 lg:pb-52">
+      <section className="mb-24 bg-sky lg:mb-32">
+        <div className="wrap py-20 sm:py-28 lg:py-36">
         <h1 className="max-w-4xl text-[2.6rem] leading-[1.08] sm:text-6xl lg:text-[4.75rem]">{t.title}</h1>
         <p className="mt-8 max-w-xl text-lg leading-relaxed text-body sm:text-xl">{t.text}</p>
-        <form action={`/${lang}/formations`} className="mt-12 flex h-14 max-w-xl items-center border-b border-navy">
-          <input type="search" name="q" aria-label={t.search} placeholder={t.search} className="h-full min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-body" />
-          <button aria-label={m.catalog.search} className="-mr-2.5 grid size-11 cursor-pointer place-items-center"><Search aria-hidden className="size-5" strokeWidth={1.75} /></button>
+        <form action={`/${lang}/formations`} className="mt-10 flex h-16 max-w-xl items-center rounded-md bg-white pr-2 pl-4 sm:pl-5">
+          <input type="search" name="q" aria-label={t.search} placeholder={t.search} className="h-full min-w-0 flex-1 bg-transparent outline-none sm:text-lg placeholder:text-body" />
+          <button aria-label={m.catalog.search} className="grid size-12 shrink-0 cursor-pointer place-items-center rounded bg-blue text-white transition-colors hover:bg-navy"><Search aria-hidden className="size-5" strokeWidth={1.75} /></button>
         </form>
+        </div>
       </section>
 
       {site.heroImage && (
         <div className="wrap pb-28"><div className="relative aspect-[16/9]"><Image src={site.heroImage} alt={t.photoAlt} fill sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover" /></div></div>
       )}
 
-      <section className="wrap pb-28 lg:pb-40">
+      <section className="wrap pb-24 lg:pb-32">
         <h2 className="mb-10 text-3xl sm:text-4xl">{m.nav.departments}</h2>
         <DepartmentList lang={lang} items={m.departments.items} as="h3" />
       </section>
 
-      <section className="wrap pb-32 lg:pb-44">
+      <section className="wrap pb-28 lg:pb-36">
         <div className="mb-10 flex flex-wrap items-baseline justify-between gap-4">
           <h2 className="text-3xl sm:text-4xl">{t.courses}</h2>
           <Link href={`/${lang}/formations`} className="link">{t.all}</Link>

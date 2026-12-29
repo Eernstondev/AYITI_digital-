@@ -8,6 +8,7 @@
   --color-navy: #14243b;
   --color-blue: #2563eb;
   --color-soft: #f3f5f8;
+  --color-sky: #e6eefd;
   --color-body: #4a5a70;
   --color-ok: #16a34a;
   --color-line: #e3e7ed;
@@ -44,17 +45,17 @@
   @apply text-[2.5rem] leading-[1.1] sm:text-[3.5rem];
 }
 @utility btn {
-  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 bg-navy px-8 font-medium text-white transition-colors hover:bg-[#24395a] disabled:cursor-not-allowed disabled:bg-line disabled:text-body;
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-md bg-blue px-8 font-medium text-white transition-colors hover:bg-navy disabled:cursor-not-allowed disabled:bg-line disabled:text-body;
 }
 @utility btn-line {
-  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 border border-navy bg-white px-8 font-medium text-navy transition-colors hover:bg-soft;
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-md border border-navy bg-white px-8 font-medium text-navy transition-colors hover:bg-soft;
 }
 @utility link {
-  @apply underline decoration-line underline-offset-8 transition-colors hover:decoration-navy;
+  @apply text-blue underline decoration-blue/30 underline-offset-8 transition-colors hover:decoration-blue;
 }
 @utility field {
-  @apply h-12 w-full border border-[#8792a5] bg-white px-3.5 text-base text-navy;
+  @apply h-12 w-full rounded-md border border-[#8792a5] bg-white px-3.5 text-base text-navy;
 }
 @utility card {
-  @apply border border-line bg-white;
+  @apply rounded-md border border-line bg-white;
 }

@@ -17,9 +17,14 @@ export default async function CatalogPage({ params, searchParams }: PageProps<"/
   };
 
   return (
-    <div className="wrap pt-20 pb-32 lg:pt-32">
-      <h1 className="title mb-12">{t.title}</h1>
+    <>
+    <div className="bg-sky">
+      <div className="wrap py-16 lg:py-20">
+      <h1 className="title mb-10">{t.title}</h1>
       <CatalogFilters filters={filters} t={t} categories={m.categories} levels={m.levels} languages={m.languages} />
+      </div>
+    </div>
+    <div className="wrap pb-28">
       <p role="status" className="mt-10 mb-4 text-body">{total} {total > 1 ? t.results : t.result}</p>
       {total === 0 ? (
         <p className="border-t border-line py-8 text-lg">{t.empty} <Link href={`/${lang}/formations`} className="link">{t.clear}</Link></p>
@@ -30,11 +35,12 @@ export default async function CatalogPage({ params, searchParams }: PageProps<"/
         <nav aria-label={t.pagination} className="mt-8 flex gap-1">
           {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
             <Link key={n} href={pageHref(n)} aria-current={n === page ? "page" : undefined}
-              className="grid size-11 place-items-center text-body hover:text-navy aria-[current=page]:bg-navy aria-[current=page]:text-white">{n}</Link>
+              className="grid size-11 place-items-center rounded-md text-body hover:text-blue aria-[current=page]:bg-blue aria-[current=page]:text-white">{n}</Link>
           ))}
         </nav>
       )}
       <p className="mt-8 text-sm text-body">{m.demo.banner}</p>
     </div>
+    </>
   );
 }

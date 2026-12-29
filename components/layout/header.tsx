@@ -20,7 +20,7 @@ export function Header({ lang, t }: { lang: Lang; t: Messages["nav"] }) {
   ];
   const items = links.map(({ href, label }) => (
     <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={pathname.startsWith(href) ? "page" : undefined}
-      className="inline-flex min-h-11 items-center text-body transition-colors hover:text-navy aria-[current=page]:text-navy">{label}</Link>
+      className="inline-flex min-h-11 items-center text-body transition-colors hover:text-blue aria-[current=page]:text-blue">{label}</Link>
   ));
 
   return (

@@ -43,7 +43,8 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/formatio
 
   return (
     <>
-      <div className="wrap grid gap-12 pt-20 pb-20 lg:grid-cols-[1.7fr_1fr] lg:gap-20 lg:pt-32">
+      <div className="bg-sky">
+      <div className="wrap grid gap-12 py-16 lg:grid-cols-[1.7fr_1fr] lg:gap-20 lg:py-24">
         <div>
           <h1 className="title">{course.title}</h1>
           <p className="mt-6 max-w-2xl text-xl leading-relaxed text-body">{course.description}</p>
@@ -53,14 +54,15 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/formatio
           <div className="hidden lg:block">{action}</div>
           <dl className="mt-6">
             {facts.map(([label, value]) => (
-              <div key={label} className="flex justify-between gap-4 border-t border-line py-3"><dt className="text-body">{label}</dt><dd className="text-right">{value}</dd></div>
+              <div key={label} className="flex justify-between gap-4 border-t border-navy/15 py-3"><dt className="text-body">{label}</dt><dd className="text-right">{value}</dd></div>
             ))}
           </dl>
           {!free && <p className="mt-3 text-sm text-body">{t.lifetime} {m.demo.banner}</p>}
         </div>
       </div>
+      </div>
       {course.image && <div className="relative h-80 lg:h-[30rem]"><Image src={course.image} alt="" fill sizes="100vw" className="object-cover" /></div>}
-      <div className="wrap pb-20">
+      <div className="wrap pt-6 pb-20 *:first:border-0">
         {row(t.objectives, <ul className="flex flex-col gap-2 text-navy">{course.objectives.map((o) => <li key={o}>{o}</li>)}</ul>)}
         {row(t.skills, course.skills.join(", "))}
         {row(t.programme, lessons === 0 ? t.programmeSoon : course.modules.map((mod, i) => (
