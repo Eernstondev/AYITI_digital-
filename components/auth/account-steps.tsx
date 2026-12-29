@@ -55,9 +55,9 @@ export function AccountSteps({ auth, lang, step, loginText, onStep, onDone }: Pr
       <form onSubmit={submit} className="arrive flex max-w-lg flex-col items-start gap-5">
         <p className="letter mb-4 [overflow-wrap:anywhere]">{auth.codeText.replace("{email}", info.email ?? "")}</p>
         {notice}
-        <input name="code" aria-label={auth.code} onChange={(e) => { if (/^\d{6}$/.test(e.target.value)) e.target.form?.requestSubmit(); }} autoFocus
-          inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" title={auth.codeHint} maxLength={6} required
-          className="field h-20 text-center text-4xl font-bold tracking-[0.2em]" />
+        <input name="code" aria-label={auth.code} onChange={(e) => { if (/^\d{8}$/.test(e.target.value)) e.target.form?.requestSubmit(); }} autoFocus
+          inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,8}" title={auth.codeHint} maxLength={8} required
+          className="field h-20 text-center text-3xl font-bold tracking-[0.15em] sm:text-4xl" />
         <button disabled={busy} className="btn min-h-14 w-full text-lg">{busy ? auth.wait : auth.confirm}</button>
         <div className="flex flex-col items-start">
           <button type="button" disabled={busy} onClick={() => send(info.email, () => resendCode(info.email), () => setMessage(auth.resent))} className={link}>{auth.resend}</button>

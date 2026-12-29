@@ -34,7 +34,7 @@ export function ResetForm({ auth, lang }: { auth: Messages["auth"]; lang: Lang }
       {email ? (
         <>
           <p role="status" className="letter [overflow-wrap:anywhere]">{auth.resetSent.replace("{email}", email)}</p>
-          <Field label={auth.code} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" title={auth.codeHint} maxLength={6} autoFocus required />
+          <Field label={auth.code} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,8}" title={auth.codeHint} maxLength={8} autoFocus required />
           <Field label={auth.newPassword} name="password" type="password" autoComplete="new-password" minLength={8} hint={auth.passwordHint} required />
         </>
       ) : (

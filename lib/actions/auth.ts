@@ -48,7 +48,7 @@ export async function signUp(form: Record<string, string>): Promise<AuthResult> 
 export async function verifyCode(email: string, token: string): Promise<AuthResult> {
   const supabase = await getSupabase();
   if (!supabase) return unavailable;
-  return result((await supabase.auth.verifyOtp({ email: text(email, 254), token: text(token, 6), type: "email" })).error);
+  return result((await supabase.auth.verifyOtp({ email: text(email, 254), token: text(token, 8), type: "email" })).error);
 }
 
 export async function resendCode(email: string): Promise<AuthResult> {
@@ -73,7 +73,7 @@ export async function resetPassword(email: string, token: string, password: stri
   const supabase = await getSupabase();
   if (!supabase) return unavailable;
   if (String(password).length < 8) return { ok: false, error: "weak" };
-  const checked = await supabase.auth.verifyOtp({ email: text(email, 254), token: text(token, 6), type: "recovery" });
+  const checked = await supabase.auth.verifyOtp({ email: text(email, 254), token: text(token, 8), type: "recovery" });
   if (checked.error) return result(checked.error);
   return result((await supabase.auth.updateUser({ password: String(password) })).error);
 }
