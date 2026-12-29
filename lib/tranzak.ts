@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 // Serveur uniquement. Documentation : https://docs.tranzak.co
-const API = "https://dashboard.tranzak.co/api/gateway/v1";
+const API = "https://api.tranzak.co/api/gateway/v1";
 
 export const methods = ["moncash", "natcash"] as const;
 export type Method = (typeof methods)[number];
@@ -19,11 +19,13 @@ export type Payment = {
 };
 type Created = { transaction_id: string; amount: string; currency: string; payment_url?: string; simulated?: boolean };
 
-/** Clés du serveur : tk_test_ pour les essais, tk_live_ pour les vrais paiements. */
+/** Clés du serveur : tk_test_ pour les essais, tk_live_ pour les vrais paiements.
+ * Sur le site en ligne, une clé d'essai est refusée : un paiement simulé y ouvrirait une vraie formation. */
 export function tranzakKeys() {
   const key = process.env.TRANZAK_API_KEY?.trim();
   const secret = process.env.TRANZAK_WEBHOOK_SECRET?.trim();
-  return key?.startsWith("tk_") && secret ? { key, secret } : null;
+  const wanted = process.env.VERCEL_ENV === "production" ? "tk_live_" : "tk_";
+  return key?.startsWith(wanted) && secret ? { key, secret } : null;
 }
 
 async function call<T>(path: string, body?: object): Promise<T | null> {
