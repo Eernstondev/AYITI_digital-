@@ -1,15 +1,13 @@
-import { notFound } from "next/navigation";
-import { CoursePlayer } from "@/components/student/course-player";
-import { getCourse, getEnrolledCourses } from "@/lib/courses";
+import { redirect } from "next/navigation";
+import { CourseOutline } from "@/components/student/course-outline";
 import { getLang, getMessages } from "@/lib/i18n";
+import { getLearning } from "@/lib/learning";
 
-export function generateStaticParams() {
-  return getEnrolledCourses().map(({ slug }) => ({ slug }));
-}
-
-export default async function PlayerPage({ params }: PageProps<"/[lang]/espace/cours/[slug]">) {
+export default async function CourseHome({ params }: PageProps<"/[lang]/espace/cours/[slug]">) {
   const { slug } = await params;
-  const course = getCourse(slug);
-  if (!course || !getEnrolledCourses().includes(course)) notFound();
-  return <CoursePlayer course={course} t={getMessages(await getLang(params)).player} />;
+  const lang = await getLang(params);
+  const item = (await getLearning()).find(({ course }) => course.slug === slug);
+  // Formation pas encore ouverte à cet étudiant : sa page publique explique comment y entrer.
+  if (!item) redirect(`/${lang}/formations/${slug}`);
+  return <CourseOutline item={item} lang={lang} t={getMessages(lang).space} />;
 }

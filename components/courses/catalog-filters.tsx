@@ -3,7 +3,6 @@
 import { Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { categories as categoryList } from "@/lib/demo/taxonomy";
 import type { Messages } from "@/lib/i18n";
 import type { Filters } from "@/lib/types";
 
@@ -11,7 +10,7 @@ type Props = {
   filters: Filters;
   t: Messages["catalog"];
   example: string;
-  categories: Messages["categories"];
+  categories: string[][];
   levels: Messages["levels"];
   languages: Messages["languages"];
 };
@@ -34,7 +33,7 @@ export function CatalogFilters({ filters, t, example, categories, levels, langua
     router.replace(query.size ? `${pathname}?${query}` : pathname, { scroll: false });
   };
   const main: Select[] = [
-    { name: "category", label: t.category, first: t.any, options: categoryList.map((c) => [c, categories[c]]) },
+    { name: "category", label: t.category, first: t.any, options: categories },
     { name: "price", label: t.price, first: t.any, options: [["free", t.free], ["paid", t.paid], ["500", t.under500], ["1000", t.under1000]] },
   ];
   const more: Select[] = [

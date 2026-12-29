@@ -15,7 +15,7 @@ export type StartResult = { url: string } | { paid: true } | { login: true } | {
 
 /** Crée la commande dans la base, puis le paiement chez Tranzak. Le prix vient toujours de la base. */
 export async function startPayment(slug: string, lang: string, chosen: string): Promise<StartResult> {
-  const course = getCourse(String(slug));
+  const course = await getCourse(String(slug));
   const method = methods.find((m) => m === chosen);
   if (!course || course.price <= 0 || !method || !isLang(lang)) return { error: true };
 
@@ -27,8 +27,7 @@ export async function startPayment(slug: string, lang: string, chosen: string): 
     return { error: true };
   }
 
-  const { data: row } = await session.supabase.from("courses").select("id").eq("slug", course.slug).maybeSingle();
-  const { data: order, error } = await session.supabase.rpc("create_order", { p_course: row?.id });
+    const { data: order, error } = await session.supabase.rpc("create_order", { p_course: course.id });
   if (error?.message === "ALREADY_OWNED") return { paid: true };
   const { data: saved } = await session.supabase.from("orders").select("amount_htg").eq("id", order).maybeSingle();
   if (error || saved?.amount_htg !== course.price) {

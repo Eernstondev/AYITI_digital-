@@ -130,6 +130,32 @@
 @utility fill-line {
   animation: fill-line 1.3s 0.9s cubic-bezier(0.6, 0, 0.2, 1) backwards;
 }
+/* Une formation s'ouvre : sa carte couvre l'écran, puis remonte dans le titre du cours. */
+@keyframes cover-in {
+  from {
+    clip-path: inset(var(--from));
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@utility cover-in {
+  animation: cover-in 0.42s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+@keyframes cover-out {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@utility cover-out {
+  animation: cover-out 0.65s 0.05s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+@utility space {
+  @apply mx-auto max-w-5xl px-5 py-8 sm:py-12 lg:px-10;
+}
 @utility wrap {
   @apply mx-auto w-full max-w-6xl px-6;
 }

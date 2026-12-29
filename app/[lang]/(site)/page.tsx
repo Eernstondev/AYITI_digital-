@@ -2,7 +2,7 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import { Greeting } from "@/components/home/greeting";
 import { LearnField } from "@/components/home/learn-field";
-import { departments } from "@/lib/demo/taxonomy";
+import { departments } from "@/lib/departments";
 import { getLang, getMessages } from "@/lib/i18n";
 
 export default async function HomePage({ params }: PageProps<"/[lang]">) {

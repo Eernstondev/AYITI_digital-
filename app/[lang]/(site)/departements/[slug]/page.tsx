@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { CourseList } from "@/components/courses/course-list";
 import { PageIntro } from "@/components/layout/page-intro";
 import { RedBar } from "@/components/layout/red-bar";
-import { getCourse } from "@/lib/courses";
-import { departments } from "@/lib/demo/taxonomy";
+import { getAllCourses } from "@/lib/courses";
+import { departments } from "@/lib/departments";
 import { getLang, getMessages } from "@/lib/i18n";
 
 type Props = PageProps<"/[lang]/departements/[slug]">;
@@ -30,7 +30,7 @@ export default async function DepartmentPage({ params }: Props) {
   const { lang, department, next, m } = await load(params);
   const t = m.departments;
   const item = t.items[department.slug];
-  const courses = department.courses.map(getCourse).filter((c) => c !== undefined);
+  const courses = (await getAllCourses()).filter((c) => department.categories.includes(c.category)).sort((a, b) => Number(b.ready) - Number(a.ready)).slice(0, 6);
 
   return (
     <>

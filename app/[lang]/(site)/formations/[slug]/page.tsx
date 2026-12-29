@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PageIntro } from "@/components/layout/page-intro";
 import { RedBar } from "@/components/layout/red-bar";
@@ -7,19 +6,19 @@ import { formatDuration, formatPrice } from "@/lib/format";
 import { getAllSlugs, getCourse } from "@/lib/courses";
 import { getLang, getMessages } from "@/lib/i18n";
 
-export function generateStaticParams() {
-  return getAllSlugs().map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getAllSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/formations/[slug]">): Promise<Metadata> {
-  const course = getCourse((await params).slug);
+  const course = await getCourse((await params).slug);
   return course ? { title: course.title, description: course.summary } : {};
 }
 
 export default async function CoursePage({ params }: PageProps<"/[lang]/formations/[slug]">) {
   const { slug } = await params;
   const lang = await getLang(params);
-  const course = getCourse(slug);
+  const course = await getCourse(slug);
   if (!course) notFound();
 
   const m = getMessages(lang);
@@ -43,10 +42,11 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/formatio
     <>
       <PageIntro title={course.title} text={course.description} />
       <div className="mt-10 sm:mt-14">
-        <RedBar href={`/${lang}/formations/${slug}/achat`} label={free ? t.enroll : t.buy} text={free ? t.free : formatPrice(course.price)} />
+        {course.ready
+          ? <RedBar href={`/${lang}/formations/${slug}/achat`} label={free ? t.enroll : t.buy} text={free ? t.free : formatPrice(course.price)} />
+          : <RedBar label={t.soonText} text={t.soon} />}
       </div>
-      {!free && <div className="inset mt-5"><p className="max-w-lg text-sm leading-relaxed text-body">{t.lifetime} {m.demo.banner}</p></div>}
-      {course.image && <div className="relative mt-14 h-80 lg:h-[30rem]"><Image src={course.image} alt="" fill sizes="100vw" className="object-cover" /></div>}
+      {!free && course.ready && <div className="inset mt-5"><p className="max-w-lg text-sm leading-relaxed text-body">{t.lifetime} {m.demo.banner}</p></div>}
       <div className="inset pt-14 pb-20 sm:pt-20 sm:pb-28">
         <dl className="letter mb-14 sm:mb-20">
           {facts.map(([label, value]) => <div key={label} className="flex gap-2"><dt className="text-body">{label}</dt><dd className="font-semibold">{value}</dd></div>)}
@@ -54,7 +54,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/formatio
         {section(t.objectives, <ul className="flex flex-col gap-1">{course.objectives.map((o) => <li key={o}>{o}</li>)}</ul>)}
         {section(t.skills, course.skills.join(", "))}
         {section(t.programme, lessons === 0 ? t.programmeSoon : course.modules.map((mod) => (
-          <div key={mod.title} className="mt-6 first:mt-0">
+          <div key={mod.id} className="mt-6 first:mt-0">
             <h3 className="font-serif font-semibold tracking-normal">{mod.title}</h3>
             <ul className="text-body">{mod.lessons.map((l) => <li key={l.id}>{l.title}</li>)}</ul>
           </div>

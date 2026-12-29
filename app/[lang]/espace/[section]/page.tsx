@@ -4,7 +4,6 @@ import { LearningList } from "@/components/student/learning";
 import { ProfileForm } from "@/components/student/profile-form";
 import { Results } from "@/components/student/results";
 import { signOut } from "@/lib/actions/auth";
-import { getEnrolledCourses } from "@/lib/courses";
 import { getLang, getMessages } from "@/lib/i18n";
 import { getLearning, getProfile } from "@/lib/learning";
 
@@ -19,25 +18,25 @@ export default async function StudentSection({ params }: PageProps<"/[lang]/espa
   const t = m.space;
   const items = section === "formations" || section === "resultats" ? await getLearning() : [];
   const profile = section === "profil" ? await getProfile() : null;
-  const open = items.map(({ course }) => course).filter((course) => getEnrolledCourses().includes(course));
+  const started = items.filter(({ total }) => total > 0);
 
   return (
-    <>
-      <h1 className="mb-8 text-3xl">{{ formations: t.courses, resultats: t.results, certificats: t.certificates, profil: t.profile }[section]}</h1>
+    <div className="space">
+      <h1 className="mb-10 text-[11vw] leading-none sm:text-6xl">{{ formations: t.courses, resultats: t.results, certificats: t.certificates, profil: t.profile }[section]}</h1>
       {section === "formations" && (
         <div className="flex flex-col items-start gap-8">
           <div className="w-full"><LearningList items={items} lang={lang} t={t} /></div>
           {items.length > 0 && <Link href={`/${lang}/formations`} className="btn-line">{t.browse}</Link>}
         </div>
       )}
-      {section === "resultats" && (open.length ? <Results t={t} courses={open} /> : <p className="card p-6 text-body">{t.noResults}</p>)}
-      {section === "certificats" && <p className="card p-6 text-body">{t.noCertificate}</p>}
+      {section === "resultats" && (started.length ? <Results t={t} items={started} /> : <p className="letter">{t.noResults}</p>)}
+      {section === "certificats" && <p className="letter">{t.noCertificate}</p>}
       {profile && (
-        <div className="card max-w-xl p-6">
+        <div className="max-w-lg">
           <ProfileForm m={{ auth: m.auth, space: t }} lang={lang} profile={profile} />
           <form action={signOut.bind(null, lang)} className="mt-6"><button className="btn-line w-full">{t.signOut}</button></form>
         </div>
       )}
-    </>
+    </div>
   );
 }

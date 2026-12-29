@@ -7,10 +7,10 @@ export default async function StudentHome({ params }: PageProps<"/[lang]/espace"
   const t = getMessages(lang).space;
   const [items, profile] = await Promise.all([getLearning(), getProfile()]);
   return (
-    <>
-      <h1 className="mb-1 text-3xl">{profile?.first_name ? t.helloName.replace("{name}", profile.first_name) : t.hello}</h1>
-      <p className="mb-8 text-body">{t.welcome}</p>
+    <div className="space">
+      <h1 className="mb-2 text-[11vw] leading-none sm:text-6xl">{profile?.first_name ? t.helloName.replace("{name}", profile.first_name) : t.hello}</h1>
+      <p className="mb-10 font-serif text-xl text-body">{t.welcome}</p>
       <LearningList items={items} lang={lang} t={t} />
-    </>
+    </div>
   );
 }

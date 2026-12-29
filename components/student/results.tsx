@@ -1,26 +1,17 @@
-"use client";
-
-import { Check } from "lucide-react";
-import { useProgress } from "@/hooks/use-progress";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import type { Messages } from "@/lib/i18n";
-import type { Course } from "@/lib/types";
+import type { Learning } from "@/lib/learning";
 
-export function Results({ t, courses }: { t: Messages["space"]; courses: Course[] }) {
-  const { progress } = useProgress();
-  return courses.map((course) => (
-    <section key={course.slug} className="card p-5">
-      <h2 className="mb-3 text-xl">{course.title}</h2>
-      <ul>
-        {course.modules.flatMap((m) => m.lessons).filter((l) => l.quiz).map((lesson) => {
-          const passed = progress[course.slug]?.done.includes(lesson.id);
-          return (
-            <li key={lesson.id} className="flex items-center justify-between gap-4 border-t border-line py-3">
-              {lesson.title}
-              <span className={`flex items-center gap-1.5 ${passed ? "font-semibold text-[#137a39]" : "text-body"}`}>{passed && <Check aria-hidden className="size-4" />}{passed ? t.passed : t.todo}</span>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  ));
+export function Results({ t, items }: { t: Messages["space"]; items: Learning[] }) {
+  return (
+    <ul className="flex flex-col gap-10">
+      {items.map(({ course, done, total }) => (
+        <li key={course.id}>
+          <h2 className="text-2xl sm:text-3xl">{course.title}</h2>
+          <p className="mt-1 mb-4 font-serif text-xl text-body">{t.lessonsDone.replace("{done}", String(done.length)).replace("{total}", String(total))}</p>
+          <ProgressBar value={Math.round((done.length / total) * 100)} label={course.title} />
+        </li>
+      ))}
+    </ul>
+  );
 }

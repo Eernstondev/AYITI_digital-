@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { departments } from "@/lib/demo/taxonomy";
+import { departments } from "@/lib/departments";
 import type { Lang, Messages } from "@/lib/i18n";
 
 export function DepartmentList({ lang, items }: { lang: Lang; items: Messages["departments"]["items"] }) {

@@ -1,9 +1,11 @@
-import { getCourse } from "./courses";
+import { cache } from "react";
+import { courseColumns, type CourseRow, toCourse } from "./courses";
 import { getSession } from "./supabase/server";
-import type { Course } from "./types";
+import type { Course, Lesson, Quiz } from "./types";
 
 export type Receipt = { transaction: string; amount: number; method: string; date: string };
-export type Learning = { course: Course; receipt?: Receipt };
+/** `resume` : leçon à ouvrir pour continuer. Absente tant qu'aucune leçon n'est prête. */
+export type Learning = { course: Course; done: string[]; total: number; resume?: Lesson; receipt?: Receipt };
 
 type OrderRow = { amount_htg: number; course: { slug: string } | null; payments: { provider: string; reference: string; status: string; reviewed_at: string }[] };
 
@@ -25,20 +27,45 @@ export async function getReceipts(slug?: string): Promise<Map<string, Receipt>> 
   return receipts;
 }
 
-/** Formations ouvertes à l'étudiant connecté, la plus récente en premier. */
-export async function getLearning(): Promise<Learning[]> {
+/** Formations ouvertes à l'étudiant connecté, la plus récente en premier, avec sa progression. */
+export const getLearning = cache(async (): Promise<Learning[]> => {
   const session = await getSession();
   if (!session) return [];
-  const [{ data, error }, receipts] = await Promise.all([
-    session.supabase.from("enrollments").select("course:courses(slug)").eq("user_id", session.id).order("created_at", { ascending: false })
-      .overrideTypes<{ course: { slug: string } | null }[], { merge: false }>(),
+  const [courses, progress, receipts] = await Promise.all([
+    session.supabase.from("enrollments").select(`course:courses(${courseColumns})`).eq("user_id", session.id).order("created_at", { ascending: false })
+      .overrideTypes<{ course: CourseRow | null }[], { merge: false }>(),
+    session.supabase.from("lesson_progress").select("lesson_id, completed_at").eq("user_id", session.id).order("updated_at", { ascending: false }),
     getReceipts(),
   ]);
-  if (error) console.error("Formations", error.message);
-  return (data ?? []).flatMap(({ course: row }) => {
-    const course = row && getCourse(row.slug);
-    return course ? [{ course, receipt: receipts.get(course.slug) }] : [];
+  const error = courses.error ?? progress.error;
+  if (error) throw new Error(`Formations de l'étudiant : ${error.message}`);
+
+  return courses.data!.flatMap(({ course: row }) => {
+    if (!row) return [];
+    const course = toCourse(row);
+    const lessons = course.modules.flatMap((m) => m.lessons).filter((l) => l.ready);
+    const seen = progress.data!.filter((p) => lessons.some((l) => l.id === p.lesson_id));
+    const done = seen.filter((p) => p.completed_at).map((p) => p.lesson_id as string);
+    // La dernière leçon ouverte si elle n'est pas finie, sinon la première qui reste.
+    const open = seen[0] && !seen[0].completed_at ? seen[0].lesson_id : undefined;
+    const resume = lessons.find((l) => l.id === open) ?? lessons.find((l) => !done.includes(l.id)) ?? lessons[0];
+    return [{ course, done, total: lessons.length, resume, receipt: receipts.get(course.slug) }];
   });
+});
+
+const FILE_LIFE = 3 * 3600; // Une adresse de fichier copiée ne marche que trois heures.
+
+/** Contenu d'une leçon. La base ne le donne qu'aux étudiants inscrits. */
+export async function getLessonContent(id: string) {
+  const session = await getSession();
+  const { data } = session ? await session.supabase.from("lesson_contents").select("body, video_path, pdf_path, quiz").eq("lesson_id", id).maybeSingle() : { data: null };
+  if (!session || !data) return null;
+  const sign = async (path: string | null) => {
+    if (!path || path.startsWith("https://")) return path;
+    return (await session.supabase.storage.from("lessons").createSignedUrl(path, FILE_LIFE)).data?.signedUrl ?? null;
+  };
+  const [video, pdf] = await Promise.all([sign(data.video_path), sign(data.pdf_path)]);
+  return { body: data.body as string, quiz: data.quiz as Quiz[], video, pdf };
 }
 
 export async function getProfile() {
