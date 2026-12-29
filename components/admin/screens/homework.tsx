@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { LessonText } from "@/components/ui/lesson-text";
 import { type Editor, formatDate } from "@/lib/admin";
 import { isLate } from "@/lib/homework";
+import { getMessages } from "@/lib/i18n";
 import { AssignmentForm } from "../assignment-form";
 import { GradeForm } from "../grade-form";
 import { Heading } from "../parts";
@@ -43,7 +44,7 @@ export async function HomeworkScreen({ db, base, owner, id }: Editor & { id: str
           <li key={s.id} className="bg-soft p-5 sm:p-8">
             <p className="flex flex-wrap justify-between gap-x-6"><strong className="text-2xl tracking-[-0.03em]">{names.get(s.user_id) ?? "Sans nom"}</strong><span className={s.status === "sent" ? "font-semibold text-brand" : "text-body"}>{states[s.status]}</span></p>
             <p className="mt-1 text-body">Envoyé le {formatDate(s.submitted_at, "long")}{isLate(s.submitted_at, data.due_at) && ", en retard"}</p>
-            {s.body && <div className="mt-5 flex max-w-3xl flex-col gap-4 font-serif text-xl leading-relaxed [overflow-wrap:anywhere]"><LessonText text={s.body} /></div>}
+            {s.body && <div className="mt-5 flex max-w-3xl flex-col gap-4 font-serif text-xl leading-relaxed [overflow-wrap:anywhere]"><LessonText text={s.body} t={getMessages("fr").player} /></div>}
             {links[i] && <a href={links[i]} className="btn-line mt-5 [overflow-wrap:anywhere]">Télécharger {s.file_name}</a>}
             <GradeForm id={s.id} status={s.status} grade={s.grade} feedback={s.feedback} />
           </li>

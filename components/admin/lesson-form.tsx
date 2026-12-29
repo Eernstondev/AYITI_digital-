@@ -32,7 +32,7 @@ export function LessonForm({ id, title, body, ...saved }: Props) {
     <form onSubmit={submit} className="flex flex-col gap-10">
       <div className="flex flex-col gap-5">
         <Field label="Titre" name="title" defaultValue={title} required maxLength={140} />
-        <Area label="Texte de la leçon" name="body" defaultValue={body} rows={12} maxLength={50000} hint="Laissez une ligne vide entre deux paragraphes. « # » au début d'une ligne fait un titre, « - » fait une liste, **mot** met en gras." />
+        <Area label="Texte de la leçon" name="body" defaultValue={body} rows={12} maxLength={50000} hint="Laissez une ligne vide entre deux paragraphes. Au début d'une ligne : « # » fait un titre, « - » une liste, « > » un texte à copier, « ! » à retenir, « ? » une question et « = » sa réponse cachée. **mot** met en gras." />
       </div>
 
       <section className="flex flex-col items-start gap-4">

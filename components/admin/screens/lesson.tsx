@@ -42,7 +42,7 @@ export async function PreviewScreen({ lang, ...props }: Editor & { id: string; l
       <Link href={back} className="link inline-flex min-h-11 items-center gap-2"><ArrowLeft aria-hidden className="size-5" />Modifier la leçon</Link>
       <h1 className="mt-6 mb-8 text-[10vw] leading-none sm:mb-10 sm:text-6xl">{title}</h1>
       {content
-        ? <LessonView preview t={getMessages(lang).player} lang={lang} id={id} title={title} video={content.video} pdf={content.pdf} quiz={content.quiz} done={false} back={back}><LessonText text={content.body} /></LessonView>
+        ? <LessonView preview t={getMessages(lang).player} lang={lang} id={id} title={title} video={content.video} pdf={content.pdf} quiz={content.quiz} done={false} back={back}><LessonText text={content.body} t={getMessages(lang).player} /></LessonView>
         : <p className="letter">Cette leçon est encore vide.</p>}
     </div>
   );

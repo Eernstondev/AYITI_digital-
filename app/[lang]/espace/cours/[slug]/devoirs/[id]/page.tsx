@@ -13,7 +13,8 @@ export default async function HomeworkPage({ params }: PageProps<"/[lang]/espace
   if (!course) redirect(`/${lang}/formations/${slug}`);
   const homework = await getHomework(id, course.id);
   if (!homework) notFound();
-  const t = getMessages(lang).homework;
+  const m = getMessages(lang);
+  const t = m.homework;
   const { sent } = homework;
   const date = (value: string) => new Date(value).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { dateStyle: "long", timeZone: "America/Port-au-Prince" });
   return (
@@ -21,7 +22,7 @@ export default async function HomeworkPage({ params }: PageProps<"/[lang]/espace
       <Link href={`/${lang}/espace/cours/${slug}`} className="link inline-flex min-h-11 items-center gap-2"><ArrowLeft aria-hidden className="size-5" />{course.title}</Link>
       <h1 className="mt-6 text-[10vw] leading-none [overflow-wrap:anywhere] sm:text-6xl">{homework.title}</h1>
       <p className="mt-4 mb-8 text-lg text-body">{homework.is_required ? t.required : t.optional}{homework.due_at && `. ${t.due.replace("{date}", date(homework.due_at))}`}</p>
-      <div className="flex max-w-[40rem] flex-col gap-[1em] font-serif text-xl leading-[1.65]"><LessonText text={homework.instructions} /></div>
+      <div className="flex max-w-[40rem] flex-col gap-[1em] font-serif text-xl leading-[1.65]"><LessonText text={homework.instructions} t={m.player} /></div>
       {homework.file && <a href={homework.file} target="_blank" rel="noreferrer" className="btn-line mt-8"><Download aria-hidden className="size-5" />{t.openFile}</a>}
 
       {sent && (

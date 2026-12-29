@@ -25,7 +25,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/espace/c
       <p className="mt-6 text-lg text-body">{t.position.replace("{n}", String(index + 1)).replace("{total}", String(lessons.length))}</p>
       <h1 className="mt-1 mb-8 text-[10vw] leading-none sm:mb-10 sm:text-6xl">{title}</h1>
       <LessonView t={t} lang={lang} id={id} title={title} video={content.video} pdf={content.pdf} quiz={content.quiz} done={item.done.includes(id)} next={next && `${back}/${next.id}`} back={back}>
-        <LessonText text={content.body} />
+        <LessonText text={content.body} t={t} />
       </LessonView>
     </div>
   );

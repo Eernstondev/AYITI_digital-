@@ -1,4 +1,4 @@
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, Lock } from "lucide-react";
 import Link from "next/link";
 import type { Lang, Messages } from "@/lib/i18n";
 import type { Learning } from "@/lib/learning";
@@ -6,7 +6,7 @@ import { ClaimCertificate } from "./claim-certificate";
 
 /** Première page d'une formation : toutes ses leçons, module par module. */
 export function CourseOutline({ item, examReady, lang, t, exam, work }: { item: Learning; examReady: boolean; lang: Lang; t: Messages["space"]; exam: Messages["exam"]; work: Messages["homework"] }) {
-  const { course, done, total, complete, certificate, resume, homework } = item;
+  const { course, done, total, complete, certificate, resume, homework, closed } = item;
   const modules = course.modules.filter((m) => m.lessons.length > 0);
   const base = `/${lang}/espace/cours/${course.slug}`;
   const order = course.modules.flatMap((m) => m.lessons.map((l) => l.id));
@@ -37,9 +37,10 @@ export function CourseOutline({ item, examReady, lang, t, exam, work }: { item: 
       </header>
       <div className="space">
         {modules.length === 0 && <p className="letter">{t.programmeSoon}</p>}
-        {modules.map((mod) => (
+        {modules.map((mod, place) => (
           <section key={mod.id} className="mb-12 last:mb-0">
             <h2 className="mb-4 text-2xl sm:text-3xl">{mod.title}</h2>
+            {closed.includes(mod.id) && <p className="mb-4 flex items-center gap-2.5 text-lg"><Lock aria-hidden className="size-5 shrink-0 text-brand" />{t.locked.replace("{module}", modules[place - 1]?.title ?? "")}</p>}
             <ol className="flex flex-col gap-2">
               {mod.lessons.map((lesson) => {
                 const index = order.indexOf(lesson.id);
@@ -54,7 +55,7 @@ export function CourseOutline({ item, examReady, lang, t, exam, work }: { item: 
                 );
                 return (
                   <li key={lesson.id} className="arrive [animation-fill-mode:backwards]" style={{ animationDelay: `${300 + Math.min(index, 10) * 60}ms` }}>
-                    {lesson.ready
+                    {lesson.ready && !closed.includes(mod.id)
                       ? <Link href={`${base}/${lesson.id}`} className={`${row} group bg-soft transition-colors hover:bg-ink hover:text-white active:bg-ink active:text-white`}>{content}</Link>
                       : <p className={`${row} bg-soft text-body`}>{content}</p>}
                   </li>
