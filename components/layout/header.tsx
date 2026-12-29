@@ -23,15 +23,15 @@ export function Header({ lang, t }: { lang: Lang; t: Messages["nav"] }) {
   ));
 
   return (
-    <header onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}>
-      <div className="wrap flex h-20 items-center justify-between gap-2">
+    <header className="sticky top-0 z-20 bg-white lg:static" onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}>
+      <div className="wrap flex h-16 lg:h-20 items-center justify-between gap-2">
         <Logo lang={lang} />
         <nav aria-label="Navigation" className="hidden items-center gap-8 lg:flex">{items}</nav>
         <button type="button" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen(!open)} className="-mr-2.5 grid size-11 cursor-pointer place-items-center lg:hidden">
           {open ? <X aria-hidden /> : <Menu aria-hidden />}
         </button>
       </div>
-      {open && <nav aria-label="Navigation" className="wrap flex flex-col gap-1 pt-2 pb-6 text-xl lg:hidden">{items}</nav>}
+      {open && <nav aria-label="Navigation" className="absolute inset-x-0 top-full flex h-[calc(100dvh-4rem)] flex-col gap-2 overflow-y-auto bg-white px-6 pt-8 pb-10 text-[2.4rem] leading-tight font-bold tracking-[-0.04em] lg:hidden">{items}</nav>}
     </header>
   );
 }

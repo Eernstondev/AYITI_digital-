@@ -28,13 +28,28 @@
   summary {
     cursor: pointer;
   }
+  /* Menu ouvert sur téléphone : la page derrière ne défile pas. */
+  @media (width < 64rem) {
+    body:has(header [aria-expanded="true"]) {
+      overflow: hidden;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     * {
+      animation: none !important;
       transition: none !important;
     }
   }
 }
 
+@keyframes unfold {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@utility unfold {
+  animation: unfold 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 @utility wrap {
   @apply mx-auto w-full max-w-6xl px-6;
 }

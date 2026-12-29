@@ -16,7 +16,7 @@ export function Footer({ lang, m }: { lang: Lang; m: Messages }) {
           <p className="mt-6 text-sm text-neutral-300">© {site.launchYear} Ayiti Digital. {m.footer.launch}</p>
         </div>
         <div className="flex flex-col gap-2 md:items-end">
-          <ul className="flex flex-wrap gap-x-7">
+          <ul className="grid grid-cols-2 gap-x-7 sm:flex sm:flex-wrap">
             {pages.map(([path, label]) => <li key={path}><Link href={`/${lang}/${path}`} className={linkClass}>{label}</Link></li>)}
             {site.socials.map((s) => <li key={s.url}><a href={s.url} className={linkClass}>{s.name}</a></li>)}
           </ul>
