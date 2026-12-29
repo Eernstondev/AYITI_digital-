@@ -1,16 +1,60 @@
-import { LearningList } from "@/components/student/learning";
+import Link from "next/link";
+import { Greeting } from "@/components/home/greeting";
+import { OpenCourse } from "@/components/motion/open-course";
 import { getLang, getMessages } from "@/lib/i18n";
-import { getLearning, getProfile } from "@/lib/learning";
+import { getLearning, getProfile, type Learning } from "@/lib/learning";
 
+const isStarted = (item: Learning) => item.total > 0 && item.done.length < item.total;
+
+/** Accueil de l'étudiant : la prochaine chose à faire, puis ses autres formations. */
 export default async function StudentHome({ params }: PageProps<"/[lang]/espace">) {
   const lang = await getLang(params);
-  const t = getMessages(lang).space;
+  const m = getMessages(lang);
+  const t = m.space;
   const [items, profile] = await Promise.all([getLearning(), getProfile()]);
+  const count = (text: string, item: Learning) => text.replace("{done}", String(item.done.length)).replace("{total}", String(item.total));
+
+  // La formation suivie en dernier, sinon la plus récente qui a une leçon à lire.
+  const main = items.filter(isStarted).toSorted((a, b) => b.seenAt.localeCompare(a.seenAt))[0] ?? items[0];
+  const lesson = main && isStarted(main) ? main.resume : undefined;
+  const others = items.filter((item) => item !== main);
+  const course = main && `/${lang}/espace/cours/${main.course.slug}`;
+  const next = !main ? { href: `/${lang}/formations`, label: t.empty, title: t.choose }
+    : lesson ? { href: `${course}/${lesson.id}`, label: main.done.length ? t.nextLesson : t.firstLesson, title: lesson.title }
+    : { href: course!, label: main.total ? t.allDone : t.lessonsSoon, title: main.course.title };
+
   return (
-    <div className="space">
-      <h1 className="mb-2 text-[11vw] leading-none sm:text-6xl">{profile?.first_name ? t.helloName.replace("{name}", profile.first_name) : t.hello}</h1>
-      <p className="mb-10 font-serif text-xl text-body">{t.welcome}</p>
-      <LearningList items={items} lang={lang} t={t} />
+    <div className="pt-10 pb-16 sm:pt-16">
+      <h1 className="px-5 text-[15vw] leading-[0.95] tracking-[-0.05em] [overflow-wrap:anywhere] sm:text-[clamp(3.6rem,8vw,7rem)] lg:px-10">
+        <Greeting morning={m.home.morning} evening={m.home.evening} />
+        {profile?.first_name && <span className="block">{profile.first_name}.</span>}
+      </h1>
+      <OpenCourse href={next.href} className="unfold mt-9 ml-5 block bg-brand px-5 py-7 text-white transition-colors hover:bg-ink active:bg-ink sm:mt-12 sm:px-9 sm:py-10 lg:ml-10 focus-visible:-outline-offset-8 focus-visible:outline-white">
+        <span className="block font-serif text-xl sm:text-2xl">{next.label}</span>
+        <span className="mt-3 block text-[10.5vw] leading-none font-bold tracking-[-0.045em] text-balance [overflow-wrap:anywhere] sm:text-[clamp(2.8rem,5.5vw,5rem)]">{next.title.replace(/ ([?!:;»])/g, "\u00a0$1")}</span>
+      </OpenCourse>
+      <div className="px-5 lg:px-10">
+        {main && lesson && (
+          <p className="letter mt-8 text-pretty">
+            <OpenCourse href={course!} className="link font-semibold">{main.course.title}</OpenCourse>{`. ${count(t.lessonsDone, main)}.`}
+          </p>
+        )}
+        {others.length > 0 && (
+          <section className="mt-14 sm:mt-20">
+            <span aria-hidden className="mark" />
+            <h2 className="mt-8 mb-4 text-2xl sm:text-3xl">{t.others}</h2>
+            <ul className="letter">
+              {others.map((item) => (
+                <li key={item.course.id} className="py-1.5">
+                  <OpenCourse href={`/${lang}/espace/cours/${item.course.slug}`} className="link font-semibold">{item.course.title}</OpenCourse>{". "}
+                  {!item.total ? t.lessonsSoon : item.done.length === item.total ? t.allDone : `${count(t.lessonsDone, item)}.`}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {main && <Link href={`/${lang}/formations`} className="btn-line mt-12">{t.browse}</Link>}
+      </div>
     </div>
   );
 }

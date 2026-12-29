@@ -4,8 +4,8 @@ import { getSession } from "./supabase/server";
 import type { Course, Lesson, Quiz } from "./types";
 
 export type Receipt = { transaction: string; amount: number; method: string; date: string };
-/** `resume` : leçon à ouvrir pour continuer. Absente tant qu'aucune leçon n'est prête. */
-export type Learning = { course: Course; done: string[]; total: number; resume?: Lesson; receipt?: Receipt };
+/** `resume` : leçon à ouvrir pour continuer. Absente tant qu'aucune leçon n'est prête. `seenAt` : dernière visite d'une leçon. */
+export type Learning = { course: Course; done: string[]; total: number; resume?: Lesson; seenAt: string; receipt?: Receipt };
 
 type OrderRow = { amount_htg: number; course: { slug: string } | null; payments: { provider: string; reference: string; status: string; reviewed_at: string }[] };
 
@@ -34,7 +34,7 @@ export const getLearning = cache(async (): Promise<Learning[]> => {
   const [courses, progress, receipts] = await Promise.all([
     session.supabase.from("enrollments").select(`course:courses(${courseColumns})`).eq("user_id", session.id).order("created_at", { ascending: false })
       .overrideTypes<{ course: CourseRow | null }[], { merge: false }>(),
-    session.supabase.from("lesson_progress").select("lesson_id, completed_at").eq("user_id", session.id).order("updated_at", { ascending: false }),
+    session.supabase.from("lesson_progress").select("lesson_id, completed_at, updated_at").eq("user_id", session.id).order("updated_at", { ascending: false }),
     getReceipts(),
   ]);
   const error = courses.error ?? progress.error;
@@ -49,7 +49,7 @@ export const getLearning = cache(async (): Promise<Learning[]> => {
     // La dernière leçon ouverte si elle n'est pas finie, sinon la première qui reste.
     const open = seen[0] && !seen[0].completed_at ? seen[0].lesson_id : undefined;
     const resume = lessons.find((l) => l.id === open) ?? lessons.find((l) => !done.includes(l.id)) ?? lessons[0];
-    return [{ course, done, total: lessons.length, resume, receipt: receipts.get(course.slug) }];
+    return [{ course, done, total: lessons.length, resume, seenAt: seen[0]?.updated_at ?? "", receipt: receipts.get(course.slug) }];
   });
 });
 
