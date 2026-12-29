@@ -1,37 +1,9 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
-import { getStaff } from "@/lib/admin";
-import { CATALOG } from "@/lib/courses";
+import { act, fail, lines, pick, type Result, slugify, text, whole } from "@/lib/act";
+import { type Client, getTeam, type Role } from "@/lib/admin";
 import type { Quiz } from "@/lib/types";
 import { youtubeId } from "@/lib/video";
-
-export type Result = { ok: true; id?: string } | { ok: false; error: string };
-type Client = NonNullable<Awaited<ReturnType<typeof getStaff>>>["supabase"];
-type Answer = { error: { code?: string; message: string } | null; data?: unknown };
-
-const fail = (error: string): Result => ({ ok: false, error });
-const text = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "");
-const lines = (value: unknown) => text(value, 4000).split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 20);
-const slugify = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
-const pick = <T extends string>(value: unknown, allowed: readonly T[]) => allowed.find((a) => a === value) ?? allowed[0];
-
-const messages: Record<string, string> = { "23505": "Ce nom existe déjà.", "23514": "Une valeur n'est pas acceptée.", "42501": "Votre rôle ne permet pas cette action.", PGRST116: "Introuvable, ou votre rôle ne permet pas cette action." };
-
-/** Vérifie le rôle, exécute, puis met à jour le site public et l'admin. */
-async function act(run: (db: Client) => PromiseLike<Answer>, special: Record<string, string> = {}): Promise<Result> {
-  const staff = await getStaff();
-  if (!staff) return fail("Votre session est finie. Reconnectez-vous.");
-  const { error, data } = await run(staff.supabase);
-  if (error) {
-    const known = { ...messages, ...special }[error.code ?? ""];
-    if (!known) console.error("Admin", error.code, error.message);
-    return fail(known ?? "Un problème est survenu. Réessayez.");
-  }
-  updateTag(CATALOG);
-  revalidatePath("/[lang]/admin", "layout");
-  return { ok: true, id: (data as { id?: string } | null)?.id };
-}
 
 // ---------- Formations
 
@@ -42,25 +14,55 @@ export async function createCourse(form: Record<string, string>): Promise<Result
   return act((db) => db.from("courses").insert({ title, slug, category_id: form.category, language: "fr", price_htg: 0 }).select("id").single());
 }
 
-export async function saveCourse(id: string, form: Record<string, string>): Promise<Result> {
+/** Ce que l'équipe et le formateur peuvent écrire. Rend le message à montrer quand une valeur manque. */
+function describe(form: Record<string, string>) {
   const title = text(form?.title, 140);
-  const price = Number(form?.price);
   const hours = Number(String(form?.hours).replace(",", "."));
-  if (title.length < 3) return fail("Écrivez un nom d'au moins 3 lettres.");
-  if (!Number.isInteger(price) || price < 0 || price > 1_000_000) return fail("Le prix doit être un nombre entier de gourdes. 0 = gratuit.");
-  if (price > 0 && price < 20) return fail("Le prix minimum est de 20 gourdes avec NatCash.");
-  if (!(hours >= 0 && hours < 1000)) return fail("La durée doit être un nombre d'heures.");
-  return act((db) => db.from("courses").update({
-    title, price_htg: price, hours, category_id: form.category,
-    level: pick(form.level, ["beginner", "intermediate", "advanced"]), language: pick(form.language, ["fr", "ht", "en"]),
-    certification: pick(form.certification, ["progress", "exam"]), is_popular: form.popular === "on",
+  if (title.length < 3) return "Écrivez un nom d'au moins 3 lettres.";
+  if (!(hours >= 0 && hours < 1000)) return "La durée doit être un nombre d'heures.";
+  return {
+    title, hours, level: pick(form.level, ["beginner", "intermediate", "advanced"]), language: pick(form.language, ["fr", "ht", "en"]),
     summary: text(form.summary, 300), description: text(form.description, 2000), prerequisites: text(form.prerequisites, 500),
     objectives: lines(form.objectives), skills: lines(form.skills),
+  };
+}
+
+export async function saveCourse(id: string, form: Record<string, string>): Promise<Result> {
+  const course = describe(form);
+  if (typeof course === "string") return fail(course);
+  const price = Number(form?.price);
+  if (!Number.isInteger(price) || price < 0 || price > 1_000_000) return fail("Le prix doit être un nombre entier de gourdes. 0 = gratuit.");
+  if (price > 0 && price < 20) return fail("Le prix minimum est de 20 gourdes avec NatCash.");
+  return act((db) => db.from("courses").update({
+    ...course, price_htg: price, category_id: form.category, instructor_id: form.instructor || null,
+    certification: pick(form.certification, ["progress", "exam"]), is_popular: form.popular === "on",
   }).eq("id", id).select("id").single());
 }
 
 export async function publishCourse(id: string, published: boolean): Promise<Result> {
-  return act((db) => db.from("courses").update({ is_published: published === true }).eq("id", id).is("archived_at", null).select("id").single());
+  return act((db) => db.from("courses").update({ is_published: published === true, submitted_at: null }).eq("id", id).is("archived_at", null).select("id").single());
+}
+
+// Le formateur : ses cours seulement, sans le prix ni la publication.
+
+export async function createMyCourse(form: Record<string, string>): Promise<Result> {
+  const title = text(form?.title, 140);
+  const slug = slugify(title);
+  if (title.length < 3 || !slug) return fail("Écrivez un nom d'au moins 3 lettres.");
+  return act(async (db) => {
+    const { data, error } = await db.rpc("create_my_course", { p_title: title, p_slug: slug, p_category: form.category });
+    return { error, data: { id: data } };
+  });
+}
+
+export async function saveMyCourse(id: string, form: Record<string, string>): Promise<Result> {
+  const course = describe(form);
+  if (typeof course === "string") return fail(course);
+  return act((db) => db.rpc("save_my_course", { p_course: id, ...Object.fromEntries(Object.entries(course).map(([key, value]) => [`p_${key}`, value])) }));
+}
+
+export async function submitCourse(id: string): Promise<Result> {
+  return act((db) => db.rpc("submit_course", { p_course: id }));
 }
 
 /** Une formation archivée quitte le site. Ses étudiants la gardent, et l'équipe peut la reprendre en brouillon. */
@@ -169,7 +171,7 @@ const kinds: Record<string, string> = { "video/mp4": "mp4", "video/webm": "webm"
 
 /** Adresse d'envoi à usage unique : le fichier va directement du navigateur au stockage. */
 export async function uploadAddress(lesson: string, type: string): Promise<{ url: string; path: string } | null> {
-  const staff = await getStaff();
+  const staff = await getTeam();
   const extension = kinds[type];
   if (!staff || !extension) return null;
   const path = `${lesson}/${Date.now()}.${extension}`;
@@ -207,14 +209,12 @@ export async function deleteCategory(id: string): Promise<Result> {
 
 // ---------- Examen
 
-const whole = (value: unknown, min: number, max: number) => { const n = Number(value); return Number.isInteger(n) && n >= min && n <= max ? n : null; };
-
 export async function saveExam(course: string, form: Record<string, string>): Promise<Result> {
   const [count, minutes, pass] = [whole(form?.count, 5, 100), whole(form?.minutes, 5, 180), whole(form?.pass, 1, 100)];
   if (count === null) return fail("Posez entre 5 et 100 questions.");
   if (minutes === null) return fail("Donnez entre 5 et 180 minutes.");
   if (pass === null) return fail("La note pour réussir va de 1 à 100 %.");
-  return act((db) => db.from("courses").update({ exam_count: count, exam_minutes: minutes, pass_percent: pass, exam_strict: form.mode === "strict" }).eq("id", course).select("id").single());
+  return act((db) => db.rpc("save_exam", { p_course: course, p_count: count, p_minutes: minutes, p_pass: pass, p_strict: form.mode === "strict" }));
 }
 
 type ExamQuestion = { question: string; options: string[]; answer: number };
@@ -263,6 +263,17 @@ export async function deleteQuestion(id: string): Promise<Result> {
 
 export async function setAccess(user: string, course: string, open: boolean): Promise<Result> {
   return act((db) => db.rpc("set_access", { p_user: user, p_course: course, p_open: open === true }), { P0002: "Cette formation a été payée : elle ne peut pas être retirée." });
+}
+
+// ---------- Équipe
+
+export async function addMember(form: Record<string, string>): Promise<Result> {
+  return act((db) => db.rpc("add_member", { p_email: text(form?.email, 254), p_role: pick<Role>(form?.role, ["instructor", "academic", "admin"]) }),
+    { P0002: "Aucun compte confirmé avec cet e-mail. La personne doit d'abord s'inscrire sur le site." });
+}
+
+export async function removeMember(user: string, role: Role): Promise<Result> {
+  return act((db) => db.from("user_roles").delete().eq("user_id", user).eq("role", role).neq("role", "super_admin").select("role").single());
 }
 
 // ---------- Messages

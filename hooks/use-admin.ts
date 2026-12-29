@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Result } from "@/lib/actions/admin";
+import type { Result } from "@/lib/act";
 
 /** Lance une action de l'admin et garde son message. */
 export function useAdmin() {

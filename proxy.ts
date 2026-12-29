@@ -17,7 +17,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const isPrivate = area === "espace" || area === "admin";
+  const isPrivate = area === "espace" || area === "admin" || area === "formateur";
   const isEntry = area === "connexion" || area === "inscription";
   if (!isPrivate && !isEntry && !pathname.endsWith("/achat")) return NextResponse.next();
 

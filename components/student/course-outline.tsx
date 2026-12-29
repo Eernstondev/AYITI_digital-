@@ -5,8 +5,8 @@ import type { Learning } from "@/lib/learning";
 import { ClaimCertificate } from "./claim-certificate";
 
 /** Première page d'une formation : toutes ses leçons, module par module. */
-export function CourseOutline({ item, examReady, lang, t, exam }: { item: Learning; examReady: boolean; lang: Lang; t: Messages["space"]; exam: Messages["exam"] }) {
-  const { course, done, total, complete, certificate, resume } = item;
+export function CourseOutline({ item, examReady, lang, t, exam, work }: { item: Learning; examReady: boolean; lang: Lang; t: Messages["space"]; exam: Messages["exam"]; work: Messages["homework"] }) {
+  const { course, done, total, complete, certificate, resume, homework } = item;
   const modules = course.modules.filter((m) => m.lessons.length > 0);
   const base = `/${lang}/espace/cours/${course.slug}`;
   const order = course.modules.flatMap((m) => m.lessons.map((l) => l.id));
@@ -18,6 +18,7 @@ export function CourseOutline({ item, examReady, lang, t, exam }: { item: Learni
   const finish = () => {
     if (certificate) return link(`/${lang}/certificat/${certificate}`, exam.earned, exam.seeCertificate);
     const text = course.certification === "exam" ? exam.opensAfter : exam.certificateAfter;
+    if (total > 0 && done.length === order.length && !complete) return <p className="letter mt-14">{work.missing}</p>;
     if (!complete) return <p className="letter mt-14">{done.length === total ? exam.lessonsMissing : text}</p>;
     if (course.certification === "progress") return <ClaimCertificate course={course.id} lang={lang} t={exam} className={finale} />;
     return examReady ? link(`${base}/examen`, exam.allDone, exam.take) : <p className="letter mt-14">{exam.preparing}</p>;
@@ -62,6 +63,21 @@ export function CourseOutline({ item, examReady, lang, t, exam }: { item: Learni
             </ol>
           </section>
         ))}
+        {homework.length > 0 && (
+          <section className="mt-12">
+            <h2 className="mb-4 text-2xl sm:text-3xl">{work.title}</h2>
+            <ul className="flex flex-col gap-2">
+              {homework.map((h) => (
+                <li key={h.id}>
+                  <Link href={`${base}/devoirs/${h.id}`} className="group flex min-h-16 flex-wrap items-center justify-between gap-x-6 bg-soft px-5 py-3 text-lg transition-colors hover:bg-ink hover:text-white active:bg-ink active:text-white">
+                    <span className="min-w-0 font-medium">{h.title}</span>
+                    <span className={h.status === "redo" || !h.status ? "text-brand group-hover:text-white" : ""}>{h.status ? work[h.status] : h.required ? work.required : work.optional}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {total > 0 && finish()}
       </div>
     </>

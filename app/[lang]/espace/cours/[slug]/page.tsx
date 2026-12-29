@@ -15,5 +15,5 @@ export default async function CourseHome({ params }: PageProps<"/[lang]/espace/c
   const waiting = item.complete && item.course.certification === "exam" && !item.certificate;
   const info = waiting ? ((await (await getSession())?.supabase.rpc("exam_info", { p_course: item.course.id }))?.data as ExamInfo | null) : null;
   const m = getMessages(lang);
-  return <CourseOutline item={item} examReady={(info?.questions ?? 0) >= MIN_QUESTIONS} lang={lang} t={m.space} exam={m.exam} />;
+  return <CourseOutline item={item} examReady={(info?.questions ?? 0) >= MIN_QUESTIONS} lang={lang} t={m.space} exam={m.exam} work={m.homework} />;
 }

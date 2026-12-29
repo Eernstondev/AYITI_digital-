@@ -3,7 +3,7 @@
 import { type FormEvent, useState } from "react";
 import { Field } from "@/components/forms/field";
 import { useAdmin } from "@/hooks/use-admin";
-import { saveLesson } from "@/lib/actions/admin";
+import { saveLesson, uploadAddress } from "@/lib/actions/admin";
 import type { Quiz } from "@/lib/types";
 import { FileInput } from "./file-input";
 import { Area, Notice } from "./parts";
@@ -16,6 +16,7 @@ export function LessonForm({ id, title, body, ...saved }: Props) {
   const [video, setVideo] = useState(saved.video);
   const [pdf, setPdf] = useState(saved.pdf);
   const [quiz, setQuiz] = useState(saved.quiz);
+  const address = (sent: File) => uploadAddress(id, sent.type);
   const uploaded = video.startsWith(`${id}/`);
   const change = (index: number, values: Partial<Quiz>) => setQuiz((now) => now.map((q, i) => (i === index ? { ...q, ...values } : q)));
 
@@ -39,14 +40,14 @@ export function LessonForm({ id, title, body, ...saved }: Props) {
         {uploaded ? file("Une vidéo est jointe.", () => setVideo("")) : (
           <>
             <div className="w-full"><Field label="Lien YouTube" type="url" value={video} onChange={(e) => setVideo(e.target.value)} placeholder="https://youtu.be/…" hint="Conseillé : la vidéo s'adapte à la connexion de l'étudiant. Une vidéo « non répertoriée » marche aussi." /></div>
-            <FileInput lesson={id} label="Ou envoyer une vidéo MP4" accept="video/mp4,video/webm" onSent={setVideo} />
+            <FileInput address={address} label="Ou envoyer une vidéo MP4" accept="video/mp4,video/webm" onSent={setVideo} />
           </>
         )}
       </section>
 
       <section className="flex flex-col items-start gap-4">
         <h2 className="text-2xl">PDF</h2>
-        {pdf ? file("Un PDF est joint.", () => setPdf("")) : <FileInput lesson={id} label="Envoyer un PDF" accept="application/pdf" onSent={setPdf} />}
+        {pdf ? file("Un PDF est joint.", () => setPdf("")) : <FileInput address={address} label="Envoyer un PDF" accept="application/pdf" onSent={setPdf} />}
       </section>
 
       <section className="flex flex-col items-start gap-4">
