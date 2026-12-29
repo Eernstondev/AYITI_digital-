@@ -269,7 +269,7 @@ export async function deleteQuestion(id: string): Promise<Result> {
 
 // ---------- Importer une formation
 
-/** Crée la formation en brouillon, ou met à jour celle du même nom si personne ne la suit. Rend les leçons dans l'ordre, pour y joindre les PDF. */
+/** Crée la formation en brouillon, ou remplace celle de la même adresse si personne ne la suit. Rend les leçons dans l'ordre, pour y joindre les fichiers. */
 export async function importCourse(file: CourseFile): Promise<Result & { lessons?: string[] }> {
   const course = describe({ ...file, hours: String(file?.hours), objectives: (file?.objectives ?? []).join("\n"), skills: (file?.skills ?? []).join("\n") } as unknown as Record<string, string>);
   if (typeof course === "string") return fail(course);
@@ -285,10 +285,10 @@ export async function importCourse(file: CourseFile): Promise<Result & { lessons
   const result = await act(async (db) => {
     const { data: category } = await db.from("categories").select("id").eq("slug", text(file.category, 80)).maybeSingle();
     if (!category) return { error: { code: "NO_CATEGORY", message: "" } };
-    const found = await db.from("courses").select("id, is_published, enrollments(count)").eq("slug", slug).maybeSingle();
-    if (found.data && (found.data.is_published || (found.data.enrollments[0]?.count ?? 0) > 0)) return { error: { code: "IN_USE", message: "" } };
+    const found = await db.from("courses").select("id, enrollments(count)").eq("slug", slug).maybeSingle();
+    if ((found.data?.enrollments[0]?.count ?? 0) > 0) return { error: { code: "IN_USE", message: "" } };
     const exam = file.exam && { exam_count: file.exam.count, exam_minutes: file.exam.minutes, pass_percent: file.exam.pass };
-    const values = { ...course, ...exam, slug, category_id: category.id, certification: file.exam ? "exam" : "progress" };
+    const values = { ...course, ...exam, slug, category_id: category.id, certification: file.exam ? "exam" : "progress", is_published: false };
     const saved = await (found.data ? db.from("courses").update(values).eq("id", found.data.id) : db.from("courses").insert({ ...values, price_htg: 0 })).select("id").single();
     if (saved.error) return saved;
     const id = saved.data.id as string;
@@ -310,13 +310,13 @@ export async function importCourse(file: CourseFile): Promise<Result & { lessons
     if (cleared.error || !questions.length) return { error: cleared.error, data: { id } };
     const asked = await db.from("exam_questions").insert(questions.map((q) => ({ ...(q as Exclude<typeof q, string>), course_id: id })));
     return { error: asked.error, data: { id } };
-  }, { NO_CATEGORY: "La catégorie de ce fichier n'existe pas sur le site.", IN_USE: "Une formation du même nom est en ligne ou suivie par des étudiants. Archivez-la ou changez son nom d'abord." });
+  }, { NO_CATEGORY: "La catégorie de ce fichier n'existe pas sur le site.", IN_USE: "Des étudiants suivent déjà cette formation : elle ne peut plus être remplacée. Changez son nom d'abord." });
   return { ...result, lessons };
 }
 
-export async function attachPdf(lesson: string, path: string): Promise<Result> {
-  if (!text(path, 300).startsWith(`${lesson}/`)) return fail("Envoyez à nouveau le PDF.");
-  return act((db) => db.from("lesson_contents").update({ pdf_path: path }).eq("lesson_id", lesson).select("lesson_id").single());
+export async function attachFile(lesson: string, kind: "video" | "pdf", path: string): Promise<Result> {
+  if (!text(path, 300).startsWith(`${lesson}/`)) return fail("Envoyez à nouveau le fichier.");
+  return act((db) => db.from("lesson_contents").update({ [`${pick(kind, ["video", "pdf"])}_path`]: path }).eq("lesson_id", lesson).select("lesson_id").single());
 }
 
 // ---------- Étudiants
