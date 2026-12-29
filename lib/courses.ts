@@ -9,7 +9,6 @@ export const getAllCourses = () => demoCourses;
 export const getAllSlugs = () => demoCourses.map((c) => c.slug);
 export const countCourses = () => demoCourses.length;
 export const getCourse = (slug: string) => demoCourses.find((c) => c.slug === slug);
-export const getPopularCourses = () => demoCourses.filter((c) => c.popular).slice(0, 4);
 export const getEnrolledCourses = () => demoCourses.filter((c) => c.price === 0 && c.modules.length > 0);
 
 export function readFilters(params: Record<string, string | string[] | undefined>): Filters {
