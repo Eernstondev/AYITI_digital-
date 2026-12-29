@@ -29,17 +29,16 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      <section className="bg-ink text-neutral-400 [&_:focus-visible]:outline-white">
-        <div className="wrap py-16 sm:py-24 lg:py-36">
-          <h2 className="sr-only">{m.nav.departments}</h2>
-          <ul className="text-lg sm:text-[2.6rem] sm:leading-[1.3] sm:font-medium sm:tracking-[-0.025em]">
-            {departments.map(({ slug, name }) => (
-              <li key={slug} className="relative py-3.5 sm:static sm:inline">
-                <Link href={`/${lang}/departements/${slug}`} className="block text-[2.1rem] leading-tight font-bold tracking-[-0.035em] text-white transition-colors after:absolute after:inset-0 hover:text-red-400 active:text-red-400 sm:inline sm:text-[length:inherit] sm:leading-[inherit] sm:font-medium sm:tracking-[inherit] sm:after:hidden">{name}</Link> {t.teams[slug]}{" "}
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section className="bg-soft px-6 py-14 sm:pl-[18vw] lg:py-20">
+        <h2 className="text-2xl">{m.nav.departments}</h2>
+        <ul className="mt-6 grid max-w-4xl gap-x-10 gap-y-2 sm:grid-cols-2 sm:gap-y-6 lg:grid-cols-3">
+          {departments.map(({ slug, name }) => (
+            <li key={slug} className="group relative py-2">
+              <Link href={`/${lang}/departements/${slug}`} className="text-lg font-bold tracking-[-0.02em] transition-colors group-hover:text-brand after:absolute after:inset-0">{name}</Link>
+              <p className="text-body">{m.departments.items[slug].short}</p>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

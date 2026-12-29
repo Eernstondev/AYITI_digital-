@@ -18,7 +18,6 @@ export const en: Messages = {
       "We are preparing the courses in French and Creole. You will always see the price before you sign up. And your certificate will carry a number that an employer can check.",
       "We open in 2027. Until then, look at what we are preparing and tell us what is missing.",
     ],
-    teams: { "academy": "prepares the courses.", "developers": "builds websites and apps.", "ai-lab": "explores artificial intelligence.", "innovation": "tests ideas in the field.", "creative": "draws and tells stories.", "community": "brings everyone together." },
   },
   about: {
     title: "Knowledge has no borders.",
@@ -71,5 +70,5 @@ export const en: Messages = {
   auth: { login: "Log in", loginSubmit: "Log in", signup: "Create an account", signupText: "Signing up is free.", signupSubmit: "Create my account", reset: "Forgot password", resetText: "Enter your email to receive a reset link.", resetSubmit: "Send the link", firstName: "First name", lastName: "Last name", email: "Email", password: "Password", passwordHint: "8 characters or more.", country: "Country", language: "Preferred language", forgot: "Forgot your password?", noAccount: "No account yet? Sign up", hasAccount: "Already have an account? Log in", demoDone: "Demo: nothing was sent. Accounts open in step 3.", openDemo: "See the demo student space" },
   space: { space: "Student space", language: "Language", hello: "Hello!", welcome: "Pick up where you left off.", home: "Home", courses: "My courses", coursesShort: "Courses", results: "Results", certificates: "Certificates", profile: "Profile", done: "complete", start: "Start", resume: "Resume", review: "Review", browse: "Find another course", passed: "Passed", todo: "To do", noCertificate: "You have no certificate yet. Complete a course to earn one.", save: "Save" },
   player: { lesson: "Lesson", finish: "Mark as complete", completed: "Lesson complete", next: "Next lesson", pdf: "Download the PDF", right: "Correct.", wrong: "Not quite.", retry: "Read the lesson again and retry.", saved: "Your progress is saved automatically." },
-  footer: { question: "Any questions?", write: "Write to us", launch: "Launch planned for 2027." },
+  footer: { credit: "Site developed by", launch: "Launch planned for 2027." },
 };

@@ -18,7 +18,6 @@ export const ht: Messages = {
       "N ap prepare kou yo an franse ak an kreyòl. W ap toujou wè pri a anvan ou enskri. Epi sètifika ou ap gen yon nimewo yon patwon ap ka verifye.",
       "N ap louvri an 2027. Pandan w ap tann, gade sa n ap prepare epi di nou sa ki manke ou.",
     ],
-    teams: { "academy": "prepare kou yo.", "developers": "bati sit ak aplikasyon.", "ai-lab": "eksplore entèlijans atifisyèl.", "innovation": "teste lide sou teren an.", "creative": "desine epi rakonte.", "community": "reyini tout moun." },
   },
   about: {
     title: "Konesans pa gen fwontyè.",
@@ -71,5 +70,5 @@ export const ht: Messages = {
   auth: { login: "Konekte", loginSubmit: "Konekte", signup: "Kreye yon kont", signupText: "Enskripsyon an gratis.", signupSubmit: "Kreye kont mwen", reset: "Ou bliye modpas ou", resetText: "Mete imèl ou pou ou resevwa yon lyen pou chanje modpas la.", resetSubmit: "Voye lyen an", firstName: "Non", lastName: "Siyati", email: "Imèl", password: "Modpas", passwordHint: "8 karaktè oswa plis.", country: "Peyi", language: "Lang ou prefere", forgot: "Ou bliye modpas ou?", noAccount: "Ou poko gen kont? Enskri", hasAccount: "Ou gen yon kont deja? Konekte", demoDone: "Demonstrasyon: anyen pa t voye. Kont yo ap louvri nan etap 3.", openDemo: "Wè espas etidyan demonstrasyon an" },
   space: { space: "Espas etidyan", language: "Lang", hello: "Bonjou!", welcome: "Kontinye kote ou te rete a.", home: "Akèy", courses: "Fòmasyon mwen yo", coursesShort: "Kou", results: "Rezilta", certificates: "Sètifika", profile: "Pwofil", done: "fini", start: "Kòmanse", resume: "Kontinye", review: "Revize", browse: "Jwenn yon lòt fòmasyon", passed: "Reyisi", todo: "Pou fè", noCertificate: "Ou poko gen sètifika. Fini yon fòmasyon pou ou jwenn youn.", save: "Anrejistre" },
   player: { lesson: "Leson", finish: "Mwen fini leson an", completed: "Leson fini", next: "Pwochen leson", pdf: "Telechaje PDF la", right: "Bon repons.", wrong: "Se pa sa.", retry: "Reli leson an epi eseye ankò.", saved: "Pwogrè ou anrejistre otomatikman." },
-  footer: { question: "Ou gen yon kesyon?", write: "Ekri nou", launch: "Lansman an prevwa pou 2027." },
+  footer: { credit: "Sit la devlope pa", launch: "Lansman an prevwa pou 2027." },
 };
