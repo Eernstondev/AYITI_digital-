@@ -4,18 +4,21 @@ import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { LoginFields, SignupFields } from "@/components/forms/account-fields";
 import type { Lang, Messages } from "@/lib/i18n";
+import type { Purchase } from "@/lib/orders";
+import { PaymentCheck } from "./payment-check";
+import { PayPanel, providers } from "./pay-panel";
 
-type Step = "signup" | "code" | "login" | "pay" | "done";
-type Props = { t: Messages["checkout"]; auth: Messages["auth"]; lang: Lang; title: string; price: string; free: boolean; back: string; next: string };
+type Step = "signup" | "code" | "login" | "pay" | "check" | "done";
+type Props = { t: Messages["checkout"]; auth: Messages["auth"]; lang: Lang; slug: string; title: string; duration: string; price: string; free: boolean; returning?: "retour" | "annule"; back: string; next: string };
 
-const providers = { moncash: "MonCash", natcash: "NatCash" };
 const fill = (text: string, values: Record<string, string>) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
 
-/** Parcours d'achat : compte, code reçu par e-mail, puis paiement du cours choisi. Démonstration : rien n'est envoyé ni enregistré. */
-export function Checkout({ t, auth, lang, title, price, free, back, next }: Props) {
-  const [step, setStep] = useState<Step>("signup");
+/** Parcours d'achat : compte, code reçu par e-mail, puis paiement du cours choisi. Les comptes sont encore une démonstration, le paiement passe par Tranzak. */
+export function Checkout({ t, auth, lang, slug, title, duration, price, free, returning, back, next }: Props) {
+  const [step, setStep] = useState<Step>(returning === "retour" ? "check" : returning === "annule" ? "pay" : "signup");
   const [info, setInfo] = useState<Record<string, string>>();
-  const [provider, setProvider] = useState<keyof typeof providers>("moncash");
+  const [receipt, setReceipt] = useState<Purchase>();
+  const [notice, setNotice] = useState(returning === "annule" ? t.cancelled : undefined);
   const heading = useRef<HTMLHeadingElement>(null);
   const code = useRef<HTMLInputElement>(null);
   const [moved, setMoved] = useState(false);
@@ -46,13 +49,13 @@ export function Checkout({ t, auth, lang, title, price, free, back, next }: Prop
 
   const account = step === "signup" || step === "login";
   // Avec un compte existant, il n'y a pas de code à entrer.
-  const steps: Step[] = step === "login" || (step === "pay" && !info) ? ["login"] : ["signup", "code"];
+  const steps: Step[] = step === "login" || ((step === "pay" || step === "check") && !info) ? ["login"] : ["signup", "code"];
   if (!free) steps.push("pay");
   const total = steps.length;
-  const position = steps.indexOf(step) + 1;
-  const name = info?.first_name ?? "";
-  const values = { name, email: info?.email ?? "", price, provider: providers[provider] };
-  const heads = { signup: auth.signup, code: t.code, login: auth.login, pay: fill(t.pay, values), done: name ? fill(t.done, values) : t.thanks };
+  const position = steps.indexOf(step === "check" ? "pay" : step) + 1;
+  const name = (receipt?.name ?? info?.first_name ?? "").split(" ")[0];
+  const values = { name, email: info?.email ?? "", price, provider: providers[receipt?.method as keyof typeof providers] ?? "" };
+  const heads = { signup: auth.signup, code: t.code, login: auth.login, pay: t.pay, check: t.check, done: name ? fill(t.done, values) : t.thanks };
 
   return (
     <div className="overflow-x-clip pb-20 sm:pb-28">
@@ -86,34 +89,29 @@ export function Checkout({ t, auth, lang, title, price, free, back, next }: Prop
           )}
 
           <div className="max-w-[44rem] font-serif text-xl leading-[1.6] sm:text-2xl">
-            {step === "pay" && (
-              <form onSubmit={(e) => { e.preventDefault(); go("done"); }} className="flex flex-col gap-5">
-                <fieldset>
-                  <legend className="letter mb-4">{t.payText}</legend>
-                  <div className="flex flex-col gap-3 sm:flex-row">
-                    {(Object.keys(providers) as (keyof typeof providers)[]).map((p) => (
-                      <label key={p} className="flex min-h-16 flex-1 cursor-pointer items-center justify-center border border-[#8a8a8a] px-6 font-sans text-2xl font-bold tracking-[-0.03em] transition-colors has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand">
-                        <input type="radio" name="provider" value={p} checked={provider === p} onChange={() => setProvider(p)} className="sr-only" />{providers[p]}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <p className="letter mt-3">{fill(t.payNumber, values)}</p>
-                <label className="flex flex-col gap-2">{t.reference}<input required minLength={4} maxLength={80} autoComplete="off" className="field h-14 max-w-md sm:text-xl" /></label>
-                <button className="btn mt-3 min-h-14 font-sans text-lg">{t.paid}</button>
-              </form>
+            {step === "check" && (
+              <PaymentCheck t={t} slug={slug} onPaid={(paid) => { setReceipt(paid); go("done"); }} onFailed={() => { setNotice(t.failed); go("pay"); }} />
             )}
 
             {step === "done" && (
               <>
                 <svg aria-hidden viewBox="0 0 48 36" className="mb-8 h-14 fill-none stroke-brand stroke-[6]"><path d="M3 18 17 32 45 4" pathLength={1} className="draw" /></svg>
                 <p className="letter">{free ? t.doneFree : fill(t.doneText, values)}</p>
+                {receipt && (
+                  <dl className="mt-8 flex flex-col gap-1 font-sans text-base">
+                    {[[t.receiptCourse, title], [t.receiptAmount, `${price}, ${values.provider}`], [t.receiptNumber, receipt.transaction], [t.receiptDate, new Date(receipt.date).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { dateStyle: "long" })]].map(([label, value]) => (
+                      <div key={label} className="flex gap-3"><dt className="w-28 shrink-0 text-body">{label}</dt><dd className="min-w-0 font-medium [overflow-wrap:anywhere]">{value}</dd></div>
+                    ))}
+                    <button type="button" onClick={() => window.print()} className="link mt-2 inline-flex min-h-11 cursor-pointer items-center self-start print:hidden">{t.print}</button>
+                  </dl>
+                )}
                 <Link href={next} className="btn mt-8 min-h-14 font-sans text-lg">{free ? t.startCourse : t.openSpace}</Link>
               </>
             )}
           </div>
-          <p className="mt-10 max-w-lg text-sm leading-relaxed text-body">{t.demo}</p>
+          {(account || step === "code") && <p className="mt-10 max-w-lg text-sm leading-relaxed text-body">{t.demo}</p>}
         </div>
+        {step === "pay" && <PayPanel t={t} lang={lang} slug={slug} title={title} duration={duration} price={price} customer={info ?? {}} notice={notice} onPaid={() => go("check")} />}
       </div>
     </div>
   );
