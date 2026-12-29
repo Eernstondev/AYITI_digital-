@@ -39,7 +39,7 @@ export default async function CertificatePage({ params }: PageProps<"/[lang]/cer
       {row.is_valid && (
         <>
           <Certificate t={t} name={row.student_name} course={row.course_title} date={date} number={row.number}
-            duration={t.hours.replace("{n}", String(row.hours).replace(".", lang === "en" ? "." : ","))} level={m.levels[row.level]} address={`${siteUrl}/${lang}/certificat/${row.number}`} />
+            duration={row.hours > 0 ? t.hours.replace("{n}", String(row.hours).replace(".", lang === "en" ? "." : ",")) : ""} level={m.levels[row.level]} address={`${siteUrl}/${lang}/certificat/${row.number}`} />
           <div className="mt-8 flex flex-wrap items-center gap-5 print:hidden"><PrintButton label={t.print} /><p className="max-w-md text-body">{t.share}</p></div>
           <p className="mt-8 text-sm text-body print:hidden">{t.notDiploma}</p>
         </>
