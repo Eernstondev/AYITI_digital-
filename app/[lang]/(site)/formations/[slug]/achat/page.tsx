@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Checkout } from "@/components/checkout/checkout";
+import { getAllSlugs, getCourse } from "@/lib/courses";
+import { formatPrice } from "@/lib/format";
+import { getLang, getMessages } from "@/lib/i18n";
+
+export function generateStaticParams() {
+  return getAllSlugs().map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/formations/[slug]/achat">): Promise<Metadata> {
+  return { title: getCourse((await params).slug)?.title, robots: { index: false } };
+}
+
+export default async function CheckoutPage({ params }: PageProps<"/[lang]/formations/[slug]/achat">) {
+  const { slug } = await params;
+  const lang = await getLang(params);
+  const course = getCourse(slug);
+  if (!course) notFound();
+
+  const m = getMessages(lang);
+  const free = course.price === 0;
+  const ready = course.modules.some((mod) => mod.lessons.length > 0);
+  return (
+    <Checkout
+      t={m.checkout}
+      title={course.title}
+      price={free ? m.course.free : formatPrice(course.price)}
+      free={free}
+      back={`/${lang}/formations/${slug}`}
+      next={free && ready ? `/${lang}/espace/cours/${slug}` : `/${lang}/espace`}
+    />
+  );
+}

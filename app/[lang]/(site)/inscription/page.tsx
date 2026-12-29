@@ -6,7 +6,8 @@ import { getLang, getMessages, langNames, langs } from "@/lib/i18n";
 
 export default async function SignupPage({ params }: PageProps<"/[lang]/inscription">) {
   const lang = await getLang(params);
-  const t = getMessages(lang).auth;
+  const m = getMessages(lang);
+  const t = m.auth;
   return (
     <>
       <PageIntro title={t.signup} text={t.signupText} />
@@ -18,6 +19,7 @@ export default async function SignupPage({ params }: PageProps<"/[lang]/inscript
               <Field label={t.lastName} name="last_name" autoComplete="family-name" required />
             </div>
             <Field label={t.email} name="email" type="email" autoComplete="email" required />
+            <Field label={t.phone} name="phone" type="tel" autoComplete="tel" placeholder="+509" pattern="[+0-9 \(\)\-]{8,20}" title={m.checkout.phoneHint} required />
             <Field label={t.password} name="password" type="password" autoComplete="new-password" minLength={8} hint={t.passwordHint} required />
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label={t.country} name="country" autoComplete="country-name" defaultValue="Haïti" required />

@@ -43,7 +43,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/formatio
     <>
       <PageIntro title={course.title} text={course.description} />
       <div className="mt-10 sm:mt-14">
-        <RedBar href={free && lessons ? `/${lang}/espace/cours/${slug}` : `/${lang}/inscription`} label={free ? t.enroll : t.buy} text={free ? t.free : formatPrice(course.price)} />
+        <RedBar href={`/${lang}/formations/${slug}/achat`} label={free ? t.enroll : t.buy} text={free ? t.free : formatPrice(course.price)} />
       </div>
       {!free && <div className="inset mt-5"><p className="max-w-lg text-sm leading-relaxed text-body">{t.lifetime} {m.demo.banner}</p></div>}
       {course.image && <div className="relative mt-14 h-80 lg:h-[30rem]"><Image src={course.image} alt="" fill sizes="100vw" className="object-cover" /></div>}

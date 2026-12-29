@@ -24,6 +24,7 @@ create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   first_name text not null default '' check (char_length(first_name) <= 60),
   last_name text not null default '' check (char_length(last_name) <= 60),
+  phone text not null default '' check (char_length(phone) <= 20),
   country text not null default '' check (char_length(country) <= 60),
   locale text not null default 'fr' check (locale in ('fr', 'ht', 'en')),
   created_at timestamptz not null default now()
@@ -48,9 +49,9 @@ language plpgsql security definer set search_path = '' as $$
 declare
   meta jsonb := coalesce(new.raw_user_meta_data, '{}');
 begin
-  insert into public.profiles (id, first_name, last_name, country, locale)
+  insert into public.profiles (id, first_name, last_name, phone, country, locale)
   values (new.id, left(coalesce(meta ->> 'first_name', ''), 60), left(coalesce(meta ->> 'last_name', ''), 60),
-          left(coalesce(meta ->> 'country', ''), 60),
+          left(coalesce(meta ->> 'phone', ''), 20), left(coalesce(meta ->> 'country', ''), 60),
           case when meta ->> 'locale' in ('fr', 'ht', 'en') then meta ->> 'locale' else 'fr' end);
   return new;
 end;
@@ -565,7 +566,7 @@ grant select, insert, update, delete on public.lesson_contents, public.exam_ques
 grant select on public.profiles, public.user_roles, public.orders, public.payments, public.subscriptions,
   public.enrollments, public.lesson_progress, public.exam_attempts, public.certificates,
   public.newsletter_subscribers, public.audit_log to authenticated;
-grant update (first_name, last_name, country, locale) on public.profiles to authenticated;
+grant update (first_name, last_name, phone, country, locale) on public.profiles to authenticated;
 grant insert (user_id, lesson_id, position_seconds, completed_at) on public.lesson_progress to authenticated;
 grant update (user_id, lesson_id, position_seconds, completed_at) on public.lesson_progress to authenticated;
 grant insert (email, locale) on public.newsletter_subscribers to anon, authenticated;
