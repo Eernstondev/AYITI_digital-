@@ -9,6 +9,7 @@ export function Footer({ lang, m }: { lang: Lang; m: Messages }) {
   return (
     <footer className="text-[15px] text-body">
       <div className="wrap flex flex-col gap-4 pt-10 pb-10 lg:gap-2">
+        <span aria-hidden className="mb-6 h-1 w-12 bg-brand" />
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <p lang="ht" className="font-serif text-[1.35rem] text-brand sm:text-2xl">Ansanm pou yon Ayiti dijital.</p>
           <ul className="grid grid-cols-2 gap-x-7 sm:flex sm:flex-wrap">
