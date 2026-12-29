@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 import { CourseOutline } from "@/components/student/course-outline";
+import { type ExamInfo, MIN_QUESTIONS } from "@/lib/exam";
 import { getLang, getMessages } from "@/lib/i18n";
 import { getLearning } from "@/lib/learning";
+import { getSession } from "@/lib/supabase/server";
 
 export default async function CourseHome({ params }: PageProps<"/[lang]/espace/cours/[slug]">) {
   const { slug } = await params;
@@ -9,5 +11,9 @@ export default async function CourseHome({ params }: PageProps<"/[lang]/espace/c
   const item = (await getLearning()).find(({ course }) => course.slug === slug);
   // Formation pas encore ouverte à cet étudiant : sa page publique explique comment y entrer.
   if (!item) redirect(`/${lang}/formations/${slug}`);
-  return <CourseOutline item={item} lang={lang} t={getMessages(lang).space} />;
+
+  const waiting = item.complete && item.course.certification === "exam" && !item.certificate;
+  const info = waiting ? ((await (await getSession())?.supabase.rpc("exam_info", { p_course: item.course.id }))?.data as ExamInfo | null) : null;
+  const m = getMessages(lang);
+  return <CourseOutline item={item} examReady={(info?.questions ?? 0) >= MIN_QUESTIONS} lang={lang} t={m.space} exam={m.exam} />;
 }

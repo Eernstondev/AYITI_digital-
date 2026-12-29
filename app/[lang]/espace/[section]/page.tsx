@@ -16,8 +16,9 @@ export default async function StudentSection({ params }: PageProps<"/[lang]/espa
   const lang = await getLang(params);
   const m = getMessages(lang);
   const t = m.space;
-  const items = section === "formations" || section === "resultats" ? await getLearning() : [];
+  const items = section === "profil" ? [] : await getLearning();
   const profile = section === "profil" ? await getProfile() : null;
+  const earned = items.filter(({ certificate }) => certificate);
   const started = items.filter(({ total }) => total > 0);
 
   return (
@@ -29,8 +30,19 @@ export default async function StudentSection({ params }: PageProps<"/[lang]/espa
           {items.length > 0 && <Link href={`/${lang}/formations`} className="btn-line">{t.browse}</Link>}
         </div>
       )}
-      {section === "resultats" && (started.length ? <Results t={t} items={started} /> : <p className="letter">{t.noResults}</p>)}
-      {section === "certificats" && <p className="letter">{t.noCertificate}</p>}
+      {section === "resultats" && (started.length ? <Results t={t} exam={m.exam.bestScore} items={started} /> : <p className="letter">{t.noResults}</p>)}
+      {section === "certificats" && (earned.length === 0 ? <p className="letter">{t.noCertificate}</p> : (
+        <ul className="flex flex-col gap-3">
+          {earned.map(({ course, certificate }) => (
+            <li key={course.id}>
+              <Link href={`/${lang}/certificat/${certificate}`} className="block bg-ink p-6 text-white transition-colors hover:bg-brand sm:p-9">
+                <span className="block text-[8vw] leading-none font-bold tracking-[-0.04em] sm:text-5xl">{course.title}</span>
+                <span className="mt-4 block font-serif text-xl">{certificate}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ))}
       {profile && (
         <div className="max-w-lg">
           <ProfileForm m={{ auth: m.auth, space: t }} lang={lang} profile={profile} />

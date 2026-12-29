@@ -4,8 +4,9 @@ import { getSession } from "./supabase/server";
 import type { Course, Lesson, Quiz } from "./types";
 
 export type Receipt = { transaction: string; amount: number; method: string; date: string };
-/** `resume` : leçon à ouvrir pour continuer. Absente tant qu'aucune leçon n'est prête. `seenAt` : dernière visite d'une leçon. */
-export type Learning = { course: Course; done: string[]; total: number; resume?: Lesson; seenAt: string; receipt?: Receipt };
+/** `complete` : toutes les leçons sont finies, y compris celles qui manquaient. `score` : meilleure note à l'examen.
+ * `resume` : leçon à ouvrir pour continuer. Absente tant qu'aucune leçon n'est prête. `seenAt` : dernière visite d'une leçon. */
+export type Learning = { course: Course; done: string[]; total: number; complete: boolean; certificate?: string; score?: number; resume?: Lesson; seenAt: string; receipt?: Receipt };
 
 type OrderRow = { amount_htg: number; course: { slug: string } | null; payments: { provider: string; reference: string; status: string; reviewed_at: string }[] };
 
@@ -31,25 +32,30 @@ export async function getReceipts(slug?: string): Promise<Map<string, Receipt>> 
 export const getLearning = cache(async (): Promise<Learning[]> => {
   const session = await getSession();
   if (!session) return [];
-  const [courses, progress, receipts] = await Promise.all([
+  const [courses, progress, receipts, certificates, exams] = await Promise.all([
     session.supabase.from("enrollments").select(`course:courses(${courseColumns})`).eq("user_id", session.id).order("created_at", { ascending: false })
       .overrideTypes<{ course: CourseRow | null }[], { merge: false }>(),
     session.supabase.from("lesson_progress").select("lesson_id, completed_at, updated_at").eq("user_id", session.id).order("updated_at", { ascending: false }),
     getReceipts(),
+    session.supabase.from("certificates").select("course_id, number").eq("user_id", session.id).is("revoked_at", null),
+    session.supabase.from("exam_attempts").select("course_id, score_percent").eq("user_id", session.id).not("finished_at", "is", null),
   ]);
-  const error = courses.error ?? progress.error;
+  const error = courses.error ?? progress.error ?? certificates.error ?? exams.error;
   if (error) throw new Error(`Formations de l'étudiant : ${error.message}`);
 
   return courses.data!.flatMap(({ course: row }) => {
     if (!row) return [];
     const course = toCourse(row);
-    const lessons = course.modules.flatMap((m) => m.lessons).filter((l) => l.ready);
+    const all = course.modules.flatMap((m) => m.lessons);
+    const lessons = all.filter((l) => l.ready);
     const seen = progress.data!.filter((p) => lessons.some((l) => l.id === p.lesson_id));
     const done = seen.filter((p) => p.completed_at).map((p) => p.lesson_id as string);
     // La dernière leçon ouverte si elle n'est pas finie, sinon la première qui reste.
     const open = seen[0] && !seen[0].completed_at ? seen[0].lesson_id : undefined;
     const resume = lessons.find((l) => l.id === open) ?? lessons.find((l) => !done.includes(l.id)) ?? lessons[0];
-    return [{ course, done, total: lessons.length, resume, seenAt: seen[0]?.updated_at ?? "", receipt: receipts.get(course.slug) }];
+    const scores = exams.data!.filter((e) => e.course_id === course.id).map((e) => e.score_percent as number);
+    return [{ course, done, total: lessons.length, complete: all.length > 0 && done.length === all.length, resume,
+      certificate: certificates.data!.find((c) => c.course_id === course.id)?.number, score: scores.length ? Math.max(...scores) : undefined, seenAt: seen[0]?.updated_at ?? "", receipt: receipts.get(course.slug) }];
   });
 });
 

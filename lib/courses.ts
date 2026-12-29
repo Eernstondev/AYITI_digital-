@@ -1,6 +1,5 @@
-import { createClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
-import { supabaseEnv } from "./supabase/server";
+import { getVisitor } from "./supabase/visitor";
 import type { Category, Course, CourseLanguage, Filters, Level } from "./types";
 
 const PAGE_SIZE = 9;
@@ -8,11 +7,11 @@ const PAGE_SIZE = 9;
 export const CATALOG = "catalog";
 
 export const courseColumns =
-  "id, slug, title, summary, description, objectives, skills, prerequisites, level, language, hours, price_htg, is_popular, certification, published_at, category:categories(slug), instructor:instructors(name), modules(id, title, position, lessons(id, title, position, is_ready))";
+  "id, slug, title, summary, description, objectives, skills, prerequisites, level, language, hours, price_htg, is_popular, certification, pass_percent, published_at, category:categories(slug), instructor:instructors(name), modules(id, title, position, lessons(id, title, position, is_ready))";
 type Ordered = { position: number };
 export type CourseRow = {
   id: string; slug: string; title: string; summary: string; description: string; objectives: string[]; skills: string[]; prerequisites: string;
-  level: Level; language: CourseLanguage; hours: number; price_htg: number; is_popular: boolean; certification: Course["certification"]; published_at: string | null;
+  level: Level; language: CourseLanguage; hours: number; price_htg: number; is_popular: boolean; certification: Course["certification"]; pass_percent: number; published_at: string | null;
   category: { slug: string } | null; instructor: { name: string } | null;
   modules: (Ordered & { id: string; title: string; lessons: (Ordered & { id: string; title: string; is_ready: boolean })[] })[];
 };
@@ -25,19 +24,14 @@ export function toCourse(row: CourseRow): Course {
   return {
     id: row.id, slug: row.slug, title: row.title, summary: row.summary, description: row.description, objectives: row.objectives, skills: row.skills,
     prerequisites: row.prerequisites, level: row.level, language: row.language, hours: row.hours, price: row.price_htg, popular: row.is_popular,
-    certification: row.certification, publishedAt: row.published_at ?? "", category: row.category?.slug ?? "", instructor: row.instructor?.name,
+    certification: row.certification, passPercent: row.pass_percent, publishedAt: row.published_at ?? "", category: row.category?.slug ?? "", instructor: row.instructor?.name,
     modules, ready: modules.some((m) => m.lessons.some((l) => l.ready)),
   };
 }
 
-function publicClient() {
-  const env = supabaseEnv();
-  return env && createClient(env.url, env.key, { auth: { persistSession: false, autoRefreshToken: false } });
-}
-
 /** Formations publiées. */
 export const getAllCourses = unstable_cache(async (): Promise<Course[]> => {
-  const supabase = publicClient();
+  const supabase = getVisitor();
   if (!supabase) return [];
   const { data, error } = await supabase.from("courses").select(courseColumns).eq("is_published", true).overrideTypes<CourseRow[], { merge: false }>();
   if (error) throw new Error(`Catalogue : ${error.message}`);
@@ -45,7 +39,7 @@ export const getAllCourses = unstable_cache(async (): Promise<Course[]> => {
 }, ["courses"], { tags: [CATALOG], revalidate: 300 });
 
 export const getCategories = unstable_cache(async (): Promise<Category[]> => {
-  const supabase = publicClient();
+  const supabase = getVisitor();
   if (!supabase) return [];
   const { data, error } = await supabase.from("categories").select("slug, name").order("position");
   if (error) throw new Error(`Catégories : ${error.message}`);

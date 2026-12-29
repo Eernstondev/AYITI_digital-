@@ -29,6 +29,7 @@ export type Course = {
   skills: string[];
   prerequisites: string;
   certification: "exam" | "progress";
+  passPercent: number;
   modules: Module[];
   /** Au moins une leçon est prête : la formation peut être achetée ou commencée. */
   ready: boolean;

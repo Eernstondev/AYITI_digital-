@@ -2,12 +2,26 @@ import { ArrowLeft, Check } from "lucide-react";
 import Link from "next/link";
 import type { Lang, Messages } from "@/lib/i18n";
 import type { Learning } from "@/lib/learning";
+import { ClaimCertificate } from "./claim-certificate";
 
 /** Première page d'une formation : toutes ses leçons, module par module. */
-export function CourseOutline({ item, lang, t }: { item: Learning; lang: Lang; t: Messages["space"] }) {
-  const { course, done, total, resume } = item;
+export function CourseOutline({ item, examReady, lang, t, exam }: { item: Learning; examReady: boolean; lang: Lang; t: Messages["space"]; exam: Messages["exam"] }) {
+  const { course, done, total, complete, certificate, resume } = item;
+  const modules = course.modules.filter((m) => m.lessons.length > 0);
   const base = `/${lang}/espace/cours/${course.slug}`;
   const order = course.modules.flatMap((m) => m.lessons.map((l) => l.id));
+  const finale = "mt-14 block w-full cursor-pointer bg-ink p-6 text-left text-white transition-colors hover:bg-brand sm:p-10";
+  const link = (href: string, label: string, text: string) => (
+    <Link href={href} className={finale}><span className="block font-serif text-xl">{label}</span><span className="mt-2 block text-[9vw] leading-none font-bold tracking-[-0.045em] sm:text-6xl">{text}</span></Link>
+  );
+  // Ce qui attend l'étudiant après les leçons : l'examen, puis le certificat.
+  const finish = () => {
+    if (certificate) return link(`/${lang}/certificat/${certificate}`, exam.earned, exam.seeCertificate);
+    const text = course.certification === "exam" ? exam.opensAfter : exam.certificateAfter;
+    if (!complete) return <p className="letter mt-14">{done.length === total ? exam.lessonsMissing : text}</p>;
+    if (course.certification === "progress") return <ClaimCertificate course={course.id} lang={lang} t={exam} className={finale} />;
+    return examReady ? link(`${base}/examen`, exam.allDone, exam.take) : <p className="letter mt-14">{exam.preparing}</p>;
+  };
   return (
     <>
       <header className="bg-brand px-5 pt-4 pb-9 text-white sm:pt-8 sm:pb-14 lg:px-10 [&_:focus-visible]:outline-white">
@@ -21,8 +35,8 @@ export function CourseOutline({ item, lang, t }: { item: Learning; lang: Lang; t
         )}
       </header>
       <div className="space">
-        {course.modules.length === 0 && <p className="letter">{t.programmeSoon}</p>}
-        {course.modules.map((mod) => (
+        {modules.length === 0 && <p className="letter">{t.programmeSoon}</p>}
+        {modules.map((mod) => (
           <section key={mod.id} className="mb-12 last:mb-0">
             <h2 className="mb-4 text-2xl sm:text-3xl">{mod.title}</h2>
             <ol className="flex flex-col gap-2">
@@ -48,6 +62,7 @@ export function CourseOutline({ item, lang, t }: { item: Learning; lang: Lang; t
             </ol>
           </section>
         ))}
+        {total > 0 && finish()}
       </div>
     </>
   );
