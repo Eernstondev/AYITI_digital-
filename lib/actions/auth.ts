@@ -34,11 +34,11 @@ export async function signUp(form: Record<string, string>): Promise<AuthResult> 
   const supabase = await getSupabase();
   const [first_name, last_name, country] = [form?.first_name, form?.last_name, form?.country].map((v) => text(v, 60));
   const phone = text(form?.phone, 20);
-  if (!supabase || !first_name || !last_name || phone.length < 8) return unavailable;
+  if (!supabase || !first_name || !last_name || phone.length < 8 || form.terms !== "on") return unavailable;
   const { data, error } = await supabase.auth.signUp({
     email: text(form.email, 254),
     password: String(form.password ?? ""),
-    options: { data: { first_name, last_name, phone, country, locale: isLang(form.locale) ? form.locale : "fr" } },
+    options: { data: { terms_accepted_at: new Date().toISOString(), first_name, last_name, phone, country, locale: isLang(form.locale) ? form.locale : "fr" } },
   });
   // Supabase répond sans erreur quand l'e-mail a déjà un compte confirmé, mais sans identité.
   if (!error && data.user?.identities?.length === 0) return { ok: false, error: "exists" };

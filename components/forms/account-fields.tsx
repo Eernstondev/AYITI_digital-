@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Messages } from "@/lib/i18n";
 import { type Lang, langNames, langs } from "@/lib/langs";
 import { Field } from "./field";
@@ -21,6 +22,10 @@ export function SignupFields({ t, lang, values = {} }: { t: Auth; lang: Lang; va
           <select name="locale" defaultValue={values.locale ?? lang} className="field font-normal">{langs.map((l) => <option key={l} value={l}>{langNames[l]}</option>)}</select>
         </label>
       </div>
+      <label className="flex cursor-pointer items-start gap-3 leading-relaxed">
+        <input type="checkbox" name="terms" required className="mt-1 size-5 shrink-0 accent-brand" />
+        <span>{t.agree} <Link href={`/${lang}/conditions`} target="_blank" className="link">{t.terms}</Link> {t.and} <Link href={`/${lang}/confidentialite`} target="_blank" className="link">{t.privacy}</Link>.</span>
+      </label>
     </>
   );
 }
