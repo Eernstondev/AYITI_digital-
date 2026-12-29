@@ -17,5 +17,6 @@ export async function requireStaff() {
   return staff.supabase;
 }
 
+const sizes = { day: { dateStyle: "medium" }, long: { dateStyle: "long" } } as const;
 export const providers = { moncash: "MonCash", natcash: "NatCash", card: "Carte", bank_transfer: "Virement" };
-export const formatDate = (date: string) => new Date(date).toLocaleDateString("fr-FR", { dateStyle: "medium", timeZone: "America/Port-au-Prince" });
+export const formatDate = (date: string, size: keyof typeof sizes = "day") => new Date(date).toLocaleDateString("fr-FR", { ...sizes[size], timeZone: "America/Port-au-Prince" });

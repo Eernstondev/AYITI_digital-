@@ -60,16 +60,23 @@ export async function saveCourse(id: string, form: Record<string, string>): Prom
 }
 
 export async function publishCourse(id: string, published: boolean): Promise<Result> {
-  return act((db) => db.from("courses").update({ is_published: published === true }).eq("id", id).select("id").single());
+  return act((db) => db.from("courses").update({ is_published: published === true }).eq("id", id).is("archived_at", null).select("id").single());
+}
+
+/** Une formation archivée quitte le site. Ses étudiants la gardent, et l'équipe peut la reprendre en brouillon. */
+export async function archiveCourse(id: string, archived: boolean): Promise<Result> {
+  const values = archived === true ? { archived_at: new Date().toISOString(), is_published: false } : { archived_at: null };
+  return act((db) => db.from("courses").update(values).eq("id", id).select("id").single());
 }
 
 export async function deleteCourse(id: string): Promise<Result> {
   return act(async (db) => {
     const { data } = await db.from("modules").select("lessons(id)").eq("course_id", id);
-    const deleted = await db.from("courses").delete().eq("id", id).select("id").single();
-    if (!deleted.error) await removeFiles(db, (data ?? []).flatMap((m) => m.lessons.map((l) => l.id)));
-    return deleted;
-  }, { "23503": "Des étudiants ont déjà cette formation. Dépubliez-la au lieu de la supprimer." });
+    const removed = await db.rpc("remove_course", { p_course: id });
+    // Les fichiers restent tant que des étudiants suivent la formation.
+    if (removed.data === "deleted") await removeFiles(db, (data ?? []).flatMap((m) => m.lessons.map((l) => l.id)));
+    return { error: removed.error };
+  });
 }
 
 // ---------- Modules et leçons
@@ -196,6 +203,12 @@ export async function saveCategory(id: string, form: Record<string, string>): Pr
 
 export async function deleteCategory(id: string): Promise<Result> {
   return act((db) => db.from("categories").delete().eq("id", id).select("id").single(), { "23503": "Des formations sont dans cette catégorie. Déplacez-les d'abord." });
+}
+
+// ---------- Étudiants
+
+export async function setAccess(user: string, course: string, open: boolean): Promise<Result> {
+  return act((db) => db.rpc("set_access", { p_user: user, p_course: course, p_open: open === true }), { P0002: "Cette formation a été payée : elle ne peut pas être retirée." });
 }
 
 // ---------- Certificats
