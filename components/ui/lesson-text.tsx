@@ -27,7 +27,7 @@ export function LessonText({ text, t }: { text: string; t: Messages["player"] })
         </details>
       );
     }
-    if (lines.every((l) => l.startsWith("- "))) return <ul key={i} className="flex list-disc flex-col gap-1 pl-6 marker:text-brand">{lines.map((l, j) => <li key={j}>{bold(l.slice(2))}</li>)}</ul>;
+    if (lines.every((l) => l.startsWith("- "))) return <ul key={i} className={`flex flex-col gap-1 marker:text-brand ${/^- \*\*\d/.test(block) ? "" : "list-disc pl-6"}`}>{lines.map((l, j) => <li key={j}>{bold(l.slice(2))}</li>)}</ul>;
     return <p key={i} className="whitespace-pre-line">{bold(block)}</p>;
   });
 }
