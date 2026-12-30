@@ -23,7 +23,7 @@ export function Certificate({ t, name, course, date, number, duration, level, ad
     { x: 1144, label: t.level, value: level, icon: "M1099 703v-7M1107 703v-13M1115 703v-20M1123 703v-29", width: 6 },
   ].filter((fact) => fact.value);
   return (
-    <svg viewBox="0 0 1536 1024" className="certificate block h-auto w-full" fill={navy} textAnchor="middle" fontFamily="var(--font-sans)">
+    <svg viewBox="0 0 1536 1024" className="certificate block h-auto w-full [font-variant-ligatures:none]" fill={navy} textAnchor="middle" fontFamily="var(--font-sans)">
       <image href="/certificat.webp" width="1536" height="1024" />
       <rect x="592" y="154" width="352" height="43" rx="10" />
       <text x="768" y="184" fontSize="25" fontWeight="500" fill="#fff">AYITI DIGITAL Academy</text>
