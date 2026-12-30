@@ -20,12 +20,11 @@ export type Payment = {
 type Created = { transaction_id: string; amount: string; currency: string; payment_url?: string; simulated?: boolean };
 
 /** Clés du serveur : tk_test_ pour les essais, tk_live_ pour les vrais paiements.
- * Sur le site en ligne, une clé d'essai est refusée : un paiement simulé y ouvrirait une vraie formation. */
+ * Une clé d'essai ouvre la formation sans argent reçu : la remplacer avant de vendre. */
 export function tranzakKeys() {
   const key = process.env.TRANZAK_API_KEY?.trim();
   const secret = process.env.TRANZAK_WEBHOOK_SECRET?.trim();
-  const wanted = process.env.VERCEL_ENV === "production" ? "tk_live_" : "tk_";
-  return key?.startsWith(wanted) && secret ? { key, secret } : null;
+  return key?.startsWith("tk_") && secret ? { key, secret } : null;
 }
 
 async function call<T>(path: string, body?: object): Promise<T | null> {
