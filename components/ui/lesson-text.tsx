@@ -4,10 +4,15 @@ import { CopyText } from "./copy-text";
 const bold = (text: string) => text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
 
 /** Texte d'une leçon. Une ligne vide sépare les blocs, et le début d'un bloc dit ce qu'il est :
- * « # » un titre, « - » une liste, « > » un texte à copier, « ! » à retenir, « ? » une question avec « = » devant sa réponse. */
+ * « # » un titre, « - » une liste, « > » un texte à copier, « ! » à retenir, « ? » une question avec « = » devant sa réponse.
+ * Entre deux lignes « ``` », du code : espaces et lignes vides gardés. */
 export function LessonText({ text, t }: { text: string; t: Messages["player"] }) {
-  return text.trim().split(/\n\s*\n/).filter(Boolean).map((raw, i) => {
-    const block = raw.trim();
+  const blocks = text.split(/(^```$[\s\S]*?^```$)/m).flatMap((part) => (part.startsWith("```") ? part : part.split(/\n\s*\n/)));
+  return blocks.map((raw) => raw.trim()).filter(Boolean).map((block, i) => {
+    if (block.startsWith("```\n")) {
+      const code = block.slice(4, -4);
+      return <div key={i} className="bg-soft"><pre tabIndex={0} className="overflow-x-auto bg-ink p-5 font-mono text-base leading-relaxed text-white sm:p-6">{code}</pre><div className="px-5 sm:px-6"><CopyText text={code} label={t.copy} done={t.copied} /></div></div>;
+    }
     const lines = block.split("\n");
     const rest = block.slice(2);
     if (block.startsWith("# ") && lines.length === 1) return <h2 key={i} className="mt-4 text-2xl sm:text-3xl">{rest}</h2>;
@@ -23,7 +28,7 @@ export function LessonText({ text, t }: { text: string; t: Messages["player"] })
             <strong className="mb-1 block font-sans text-base text-brand">{t.tryIt}</strong>{bold(lines.slice(0, at).join("\n").slice(2))}
             <span className="link mt-3 flex min-h-11 items-center font-sans text-base font-medium group-open:hidden">{t.answer}</span>
           </summary>
-          <p className="mt-4 font-medium whitespace-pre-line">{bold(lines.slice(at).join("\n").slice(2))}</p>
+          <p className="mt-4 font-medium whitespace-pre-wrap">{bold(lines.slice(at).join("\n").slice(2))}</p>
         </details>
       );
     }
