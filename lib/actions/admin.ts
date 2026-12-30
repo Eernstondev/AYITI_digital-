@@ -335,8 +335,30 @@ export async function importCourse(file: CourseFile): Promise<Result & { lessons
     if (cleared.error || !questions.length) return { error: cleared.error, data: { id } };
     const asked = await db.from("exam_questions").insert(questions.map((q) => ({ ...(q as Exclude<typeof q, string>), course_id: id })));
     return { error: asked.error, data: { id } };
-  }, { NO_CATEGORY: "La catégorie de ce fichier n'existe pas sur le site.", IN_USE: "Des étudiants suivent déjà cette formation : elle ne peut plus être remplacée. Changez son nom d'abord.", ONLINE: "Cette formation est déjà en ligne. Retirez-la du site d'abord si vous voulez la remplacer." });
+  }, { NO_CATEGORY: "La catégorie de ce fichier n'existe pas sur le site.", IN_USE: "Des étudiants suivent déjà cette formation : elle ne peut plus être remplacée. Changez son nom d'abord.", ONLINE: "Cette formation est en ligne avec un autre programme. Retirez-la du site d'abord si vous voulez la remplacer." });
   return { ...result, lessons, assignments };
+}
+
+export type Gaps = { id: string; lessons: { id: string; video: boolean; pdf: boolean }[]; assignments: { id: string; file: boolean }[] };
+type Placed = { id: string; is_published: boolean; enrollments: { count: number }[]; modules: { position: number; lessons: { id: string; title: string; position: number; content: { video_path: string | null; pdf_path: string | null } | null }[] }[]; assignments: { id: string; title: string; file_path: string | null }[] };
+
+/** Pour une formation en ligne ou déjà suivie : les fichiers qu'elle a déjà, dans l'ordre du fichier importé. Rend null si elle peut être importée en entier, ou si son programme a changé. */
+export async function findGaps(address: string, titles: string[], tasks: string[]): Promise<Gaps | null> {
+  const staff = await getTeam();
+  if (!staff || !Array.isArray(titles) || !Array.isArray(tasks)) return null;
+  const { data } = await staff.supabase.from("courses")
+    .select("id, is_published, enrollments(count), modules(position, lessons(id, title, position, content:lesson_contents(video_path, pdf_path))), assignments(id, title, file_path)")
+    .eq("slug", slugify(text(address, 80))).maybeSingle().overrideTypes<Placed, { merge: false }>();
+  if (!data || (!data.is_published && !data.enrollments[0]?.count)) return null;
+  const byPosition = (a: { position: number }, b: { position: number }) => a.position - b.position;
+  const lessons = data.modules.sort(byPosition).flatMap((m) => m.lessons.sort(byPosition));
+  const homework = tasks.map((title) => data.assignments.find((a) => a.title === text(title, 140)));
+  if (lessons.length !== titles.length || lessons.some((l, i) => l.title !== text(titles[i], 140)) || homework.some((a) => !a)) return null;
+  return {
+    id: data.id,
+    lessons: lessons.map((l) => ({ id: l.id, video: Boolean(l.content?.video_path), pdf: Boolean(l.content?.pdf_path) })),
+    assignments: homework.map((a) => ({ id: a!.id, file: Boolean(a!.file_path) })),
+  };
 }
 
 export async function attachFile(lesson: string, kind: "video" | "pdf", path: string): Promise<Result> {
