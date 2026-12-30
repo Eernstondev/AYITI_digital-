@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAdmin } from "@/hooks/use-admin";
 import { attachFile, findGaps, importCourse, uploadAddress } from "@/lib/actions/admin";
 import { attachInstructions, homeworkAddress } from "@/lib/actions/homework";
@@ -61,6 +61,22 @@ export function ImportCourse({ base }: { base: string }) {
   const { busy, message, run } = useAdmin();
   const [step, setStep] = useState("");
   const [notes, setNotes] = useState<string[]>([]);
+  // Quitter la page arrête l'envoi : on demande d'abord.
+  useEffect(() => {
+    if (!busy) return;
+    const close = (e: BeforeUnloadEvent) => e.preventDefault();
+    const click = (e: MouseEvent) => {
+      if (!(e.target as Element).closest("a[href]") || window.confirm("L'envoi n'est pas fini. Si vous quittez cette page, il manquera des vidéos et des PDF. Quitter quand même ?")) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener("beforeunload", close);
+    document.addEventListener("click", click, true);
+    return () => {
+      window.removeEventListener("beforeunload", close);
+      document.removeEventListener("click", click, true);
+    };
+  }, [busy]);
   // Une formation à la fois : un fichier refusé n'arrête pas les suivants.
   async function load(files: File[]) {
     const many = files.length > 1;
