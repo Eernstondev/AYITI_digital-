@@ -1,11 +1,12 @@
 import { ArrowLeft, Check, Lock } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { Lang, Messages } from "@/lib/i18n";
 import type { Learning } from "@/lib/learning";
 import { ClaimCertificate } from "./claim-certificate";
 
 /** Première page d'une formation : toutes ses leçons, module par module. */
-export function CourseOutline({ item, examReady, lang, t, exam, work }: { item: Learning; examReady: boolean; lang: Lang; t: Messages["space"]; exam: Messages["exam"]; work: Messages["homework"] }) {
+export function CourseOutline({ item, examReady, lang, t, exam, work, grade }: { grade?: ReactNode; item: Learning; examReady: boolean; lang: Lang; t: Messages["space"]; exam: Messages["exam"]; work: Messages["homework"] }) {
   const { course, done, total, complete, certificate, resume, homework, closed } = item;
   const modules = course.modules.filter((m) => m.lessons.length > 0);
   const base = `/${lang}/espace/cours/${course.slug}`;
@@ -17,7 +18,7 @@ export function CourseOutline({ item, examReady, lang, t, exam, work }: { item: 
   // Ce qui attend l'étudiant après les leçons : l'examen, puis le certificat.
   const finish = () => {
     if (certificate) return link(`/${lang}/certificat/${certificate}`, exam.earned, exam.seeCertificate);
-    const text = course.certification === "exam" ? exam.opensAfter : exam.certificateAfter;
+    const text = course.grading ? exam.opensAfterAll : course.certification === "exam" ? exam.opensAfter : exam.certificateAfter;
     if (total > 0 && done.length === order.length && !complete) return <p className="letter mt-14">{work.missing}</p>;
     if (!complete) return <p className="letter mt-14">{done.length === total ? exam.lessonsMissing : text}</p>;
     if (course.certification === "progress") return <ClaimCertificate course={course.id} lang={lang} t={exam} className={finale} />;
@@ -79,6 +80,7 @@ export function CourseOutline({ item, examReady, lang, t, exam, work }: { item: 
             </ul>
           </section>
         )}
+        {grade}
         {total > 0 && finish()}
       </div>
     </>

@@ -3,7 +3,7 @@
 import { act, fail, lines, pick, type Result, slugify, text, whole } from "@/lib/act";
 import { type CourseFile, NEW_INSTRUCTOR } from "@/lib/course-file";
 import { type Client, getTeam, type Role } from "@/lib/admin";
-import type { Quiz } from "@/lib/types";
+import { gradeParts, type Quiz } from "@/lib/types";
 import { youtubeId } from "@/lib/video";
 
 // ---------- Formations
@@ -282,7 +282,7 @@ export async function deleteQuestion(id: string): Promise<Result> {
 // ---------- Importer une formation
 
 /** Crée la formation en brouillon, ou remplace celle de la même adresse si personne ne la suit. Rend les leçons dans l'ordre, pour y joindre les fichiers. */
-export async function importCourse(file: CourseFile): Promise<Result & { lessons?: string[] }> {
+export async function importCourse(file: CourseFile): Promise<Result & { lessons?: string[]; assignments?: string[] }> {
   const course = describe({ ...file, hours: String(file?.hours), objectives: (file?.objectives ?? []).join("\n"), skills: (file?.skills ?? []).join("\n") } as unknown as Record<string, string>);
   if (typeof course === "string") return fail(course);
   const slug = slugify(text(file.slug, 80) || course.title);
@@ -293,14 +293,19 @@ export async function importCourse(file: CourseFile): Promise<Result & { lessons
   const questions = (file.exam?.questions ?? []).map(checkQuestion);
   if (questions.some((q) => typeof q === "string")) return fail("Une question d'examen est incomplète.");
 
+  const tasks = (Array.isArray(file.assignments) ? file.assignments : []).map((a) => ({ title: text(a.title, 140), instructions: text(a.instructions, 20_000), kind: a.project ? "project" : "exercise", is_required: true }));
+  const grading = file.grading ? Object.fromEntries(gradeParts.map((part) => [part, whole(file.grading![part], 0, 100) ?? 0])) : null;
+  if (grading && Object.values(grading).reduce((a, b) => a + b, 0) !== 100) return fail("Le total du barème doit faire 100 %.");
+
   const lessons: string[] = [];
+  const assignments: string[] = [];
   const result = await act(async (db) => {
     const { data: category } = await db.from("categories").select("id").eq("slug", text(file.category, 80)).maybeSingle();
     if (!category) return { error: { code: "NO_CATEGORY", message: "" } };
     const found = await db.from("courses").select("id, enrollments(count)").eq("slug", slug).maybeSingle();
     if ((found.data?.enrollments[0]?.count ?? 0) > 0) return { error: { code: "IN_USE", message: "" } };
     const exam = file.exam && { exam_count: file.exam.count, exam_minutes: file.exam.minutes, pass_percent: file.exam.pass };
-    const values = { ...course, ...exam, slug, category_id: category.id, certification: file.exam ? "exam" : "progress", is_published: false };
+    const values = { ...course, ...exam, slug, category_id: category.id, certification: file.exam ? "exam" : "progress", grading, is_published: false };
     const saved = await (found.data ? db.from("courses").update(values).eq("id", found.data.id) : db.from("courses").insert({ ...values, price_htg: 0 })).select("id").single();
     if (saved.error) return saved;
     const id = saved.data.id as string;
@@ -318,12 +323,19 @@ export async function importCourse(file: CourseFile): Promise<Result & { lessons
     lessons.push(...rows.map((r) => placed.data.find((l) => l.module_id === r.module_id && l.position === r.position)!.id as string));
     const contents = await db.from("lesson_contents").insert(modules.flatMap((m) => m.lessons).map((l, i) => ({ lesson_id: lessons[i], body: text(l.body, 50_000), quiz: exercises[i].quiz })));
     if (contents.error) return contents;
+    const removed = await db.from("assignments").delete().eq("course_id", id);
+    if (removed.error) return removed;
+    for (const task of tasks) {
+      const made = await db.from("assignments").insert({ ...task, course_id: id }).select("id").single();
+      if (made.error) return made;
+      assignments.push(made.data.id as string);
+    }
     const cleared = await db.from("exam_questions").delete().eq("course_id", id);
     if (cleared.error || !questions.length) return { error: cleared.error, data: { id } };
     const asked = await db.from("exam_questions").insert(questions.map((q) => ({ ...(q as Exclude<typeof q, string>), course_id: id })));
     return { error: asked.error, data: { id } };
   }, { NO_CATEGORY: "La catégorie de ce fichier n'existe pas sur le site.", IN_USE: "Des étudiants suivent déjà cette formation : elle ne peut plus être remplacée. Changez son nom d'abord." });
-  return { ...result, lessons };
+  return { ...result, lessons, assignments };
 }
 
 export async function attachFile(lesson: string, kind: "video" | "pdf", path: string): Promise<Result> {

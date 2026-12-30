@@ -8,11 +8,11 @@ import { deleteAssignment, homeworkAddress, saveAssignment } from "@/lib/actions
 import { dueValue, HOMEWORK_FILES } from "@/lib/homework";
 import { useConfirm } from "./confirm";
 import { FileInput } from "./file-input";
-import { Area, Notice } from "./parts";
+import { Area, Choice, Notice } from "./parts";
 
-type Props = { id: string; title: string; instructions: string; file: string; due: string | null; required: boolean; back: string; received: number };
+type Props = { id: string; title: string; instructions: string; file: string; due: string | null; required: boolean; back: string; received: number; kind: string; graded: boolean };
 
-export function AssignmentForm({ id, title, instructions, due, required, back, received, ...saved }: Props) {
+export function AssignmentForm({ id, title, instructions, due, required, back, received, kind, graded, ...saved }: Props) {
   const router = useRouter();
   const { busy, message, run } = useAdmin();
   const [confirm, dialog] = useConfirm();
@@ -32,6 +32,7 @@ export function AssignmentForm({ id, title, instructions, due, required, back, r
         : <FileInput address={(sent) => homeworkAddress(id, sent.name, true)} label="Joindre un fichier" accept={HOMEWORK_FILES} onSent={setFile} />}
       <div className="max-w-xs"><Field label="À rendre avant la fin du" name="due" type="date" defaultValue={dueValue(due)} hint="Facultatif. Un travail en retard est accepté et signalé." /></div>
       <label className="flex min-h-11 cursor-pointer items-center gap-3 font-medium"><input type="checkbox" name="required" defaultChecked={required} className="size-5 shrink-0 accent-brand" />Obligatoire : il doit être accepté avant l&apos;examen ou le certificat</label>
+      {graded && <div className="max-w-md"><Choice label="Compte dans la note finale comme" name="kind" defaultValue={kind} options={[["exercise", "Exercice pratique"], ["project", "Projet final"]]} /></div>}
       <div className="flex flex-wrap items-center gap-3"><button disabled={busy} className="btn">Enregistrer</button><button type="button" disabled={busy} onClick={remove} className="link min-h-11 cursor-pointer px-3">Supprimer</button></div>
       <Notice message={message} />
     </form>

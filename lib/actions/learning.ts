@@ -17,7 +17,16 @@ export async function openLesson(id: string) {
   await save({ lesson_id: String(id) });
 }
 
-export async function finishLesson(id: string, lang: string): Promise<boolean> {
+/** `answers` : premières réponses au quiz. Elles donnent la note, calculée par la base. */
+export async function finishLesson(id: string, lang: string, answers: number[]): Promise<boolean> {
+  if (Array.isArray(answers) && answers.length) {
+    const session = await getSession();
+    const { error } = session ? await session.supabase.rpc("save_quiz", { p_lesson: String(id), p_answers: answers.slice(0, 20).map(Number) }) : { error: { message: "session finie" } };
+    if (error) {
+      console.error("Quiz", error.message);
+      return false;
+    }
+  }
   const saved = await save({ lesson_id: String(id), completed_at: new Date().toISOString() });
   if (saved && isLang(lang)) revalidatePath(`/${lang}/espace`, "layout");
   return saved;

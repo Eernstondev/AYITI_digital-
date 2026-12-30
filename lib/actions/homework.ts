@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { act, fail, type Result, text, whole } from "@/lib/act";
+import { act, fail, pick, type Result, text, whole } from "@/lib/act";
 import { HOMEWORK_FILES } from "@/lib/homework";
 import { getSession } from "@/lib/supabase/server";
 
@@ -25,7 +25,13 @@ export async function saveAssignment(id: string, form: Record<string, string>): 
   if (file && !file.startsWith(`${id}/consigne/`)) return fail("Envoyez à nouveau le fichier.");
   if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) return fail("La date n'est pas valable.");
   // Midi en Haïti : le jour reste le bon toute l'année.
-  return act((db) => db.from("assignments").update({ title, instructions, file_path: file || null, due_at: due ? `${due}T12:00:00-05:00` : null, is_required: form.required === "on" }).eq("id", id).select("id").single());
+  return act((db) => db.from("assignments").update({ title, instructions, file_path: file || null, due_at: due ? `${due}T12:00:00-05:00` : null, is_required: form.required === "on", ...(form.kind && { kind: pick(form.kind, ["exercise", "project"]) }) }).eq("id", id).select("id").single());
+}
+
+/** Joint la consigne envoyée pendant l'importation d'une formation. */
+export async function attachInstructions(id: string, path: string): Promise<Result> {
+  if (!text(path, 300).startsWith(`${id}/consigne/`)) return fail("Envoyez à nouveau le fichier.");
+  return act((db) => db.from("assignments").update({ file_path: path }).eq("id", id).select("id").single());
 }
 
 export async function deleteAssignment(id: string): Promise<Result> {
@@ -36,7 +42,7 @@ export async function gradeSubmission(id: string, accept: boolean, form: Record<
   const grade = form?.grade ? whole(form.grade, 0, 100) : null;
   if (form?.grade && grade === null) return fail("La note va de 0 à 100.");
   if (!accept && !text(form?.feedback, 5000)) return fail("Expliquez à l'étudiant ce qu'il doit reprendre.");
-  return act((db) => db.rpc("grade_submission", { p_submission: id, p_accept: accept === true, p_grade: grade, p_feedback: text(form?.feedback, 5000) }));
+  return act((db) => db.rpc("grade_submission", { p_submission: id, p_accept: accept === true, p_grade: grade, p_feedback: text(form?.feedback, 5000) }), { "22023": "Donnez une note sur 100 : elle compte dans la note finale." });
 }
 
 // ---------- Étudiant

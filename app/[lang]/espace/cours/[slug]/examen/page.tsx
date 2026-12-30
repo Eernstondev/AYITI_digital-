@@ -20,5 +20,5 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/espace/cou
   if (!info.open && !item.certificate && (!info.lessons_done || info.questions < MIN_QUESTIONS)) redirect(back);
 
   const student = `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}, ${profile?.phone || session.email}`.trim();
-  return <ExamRoom t={t} lang={lang} course={item.course.id} title={item.course.title} back={back} info={info} student={student} certificate={item.certificate} />;
+  return <ExamRoom t={item.course.grading ? { ...t, rulePass: t.ruleTotal, needed: t.neededTotal } : t} lang={lang} course={item.course.id} title={item.course.title} back={back} info={info} student={student} certificate={item.certificate} />;
 }

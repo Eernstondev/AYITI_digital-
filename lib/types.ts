@@ -29,6 +29,8 @@ export type Course = {
   skills: string[];
   prerequisites: string;
   certification: "exam" | "progress";
+  /** Poids de chaque partie dans la note finale. Vide : seul l'examen compte. */
+  grading: Grading | null;
   passPercent: number;
   modules: Module[];
   /** Au moins une leçon est prête : la formation peut être achetée ou commencée. */
@@ -36,3 +38,6 @@ export type Course = {
 };
 
 export type Filters = { q: string; category: string; level: string; language: string; price: string; sort: string; page: number };
+
+export const gradeParts = ["quiz", "exercise", "project", "exam"] as const;
+export type Grading = Record<(typeof gradeParts)[number], number>;

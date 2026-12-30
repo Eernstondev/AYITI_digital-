@@ -7,11 +7,11 @@ const PAGE_SIZE = 9;
 export const CATALOG = "catalog";
 
 export const courseColumns =
-  "id, slug, title, summary, description, objectives, skills, prerequisites, level, language, hours, price_htg, is_popular, certification, pass_percent, published_at, category:categories(slug), instructor:instructors(name), modules(id, title, position, lessons(id, title, position, is_ready))";
+  "id, slug, title, summary, description, objectives, skills, prerequisites, level, language, hours, price_htg, is_popular, certification, pass_percent, grading, published_at, category:categories(slug), instructor:instructors(name), modules(id, title, position, lessons(id, title, position, is_ready))";
 type Ordered = { position: number };
 export type CourseRow = {
   id: string; slug: string; title: string; summary: string; description: string; objectives: string[]; skills: string[]; prerequisites: string;
-  level: Level; language: CourseLanguage; hours: number; price_htg: number; is_popular: boolean; certification: Course["certification"]; pass_percent: number; published_at: string | null;
+  level: Level; language: CourseLanguage; hours: number; price_htg: number; is_popular: boolean; certification: Course["certification"]; pass_percent: number; grading: Course["grading"]; published_at: string | null;
   category: { slug: string } | null; instructor: { name: string } | null;
   modules: (Ordered & { id: string; title: string; lessons: (Ordered & { id: string; title: string; is_ready: boolean })[] })[];
 };
@@ -24,7 +24,7 @@ export function toCourse(row: CourseRow): Course {
   return {
     id: row.id, slug: row.slug, title: row.title, summary: row.summary, description: row.description, objectives: row.objectives, skills: row.skills,
     prerequisites: row.prerequisites, level: row.level, language: row.language, hours: row.hours, price: row.price_htg, popular: row.is_popular,
-    certification: row.certification, passPercent: row.pass_percent, publishedAt: row.published_at ?? "", category: row.category?.slug ?? "", instructor: row.instructor?.name,
+    certification: row.certification, passPercent: row.pass_percent, grading: row.grading, publishedAt: row.published_at ?? "", category: row.category?.slug ?? "", instructor: row.instructor?.name,
     modules, ready: modules.some((m) => m.lessons.some((l) => l.ready)),
   };
 }

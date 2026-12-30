@@ -1,3 +1,4 @@
+import type { Grading } from "@/lib/types";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageIntro } from "@/components/layout/page-intro";
@@ -46,7 +47,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/formatio
           ? <RedBar href={`/${lang}/formations/${slug}/achat`} label={free ? t.enroll : t.buy} text={free ? t.free : formatPrice(course.price)} />
           : <RedBar label={t.soonText} text={t.soon} />}
       </div>
-      {!free && course.ready && <div className="inset mt-5"><p className="max-w-lg text-sm leading-relaxed text-body">{t.lifetime} {m.demo.banner}</p></div>}
+      {!free && course.ready && <div className="inset mt-5"><p className="max-w-lg text-sm leading-relaxed text-body">{t.lifetime}</p></div>}
       <div className="inset pt-14 pb-20 sm:pt-20 sm:pb-28">
         <dl className="letter mb-14 sm:mb-20">
           {facts.map(([label, value]) => <div key={label} className="flex gap-2"><dt className="text-body">{label}</dt><dd className="font-semibold">{value}</dd></div>)}
@@ -61,7 +62,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/formatio
         )))}
         {section(t.prerequisites, course.prerequisites)}
         {course.instructor && section(t.instructor, course.instructor)}
-        {section(t.certification, <>{course.certification === "exam" ? t.examRule.replace("{pass}", String(course.passPercent)) : t.progressRule} {t.notDiploma}</>)}
+        {section(t.certification, <>{course.grading ? t.gradeRule.replace(/\{(quiz|exercise|project|exam)\}/g, (_, part: keyof Grading) => String(course.grading![part])).replace("{pass}", String(course.passPercent)) : course.certification === "exam" ? t.examRule.replace("{pass}", String(course.passPercent)) : t.progressRule} {t.notDiploma}</>)}
       </div>
     </>
   );

@@ -11,8 +11,8 @@ import { Heading } from "../parts";
 
 type Submission = { id: string; user_id: string; body: string; file_path: string | null; file_name: string | null; submitted_at: string; status: "sent" | "accepted" | "redo"; grade: number | null; feedback: string };
 type Row = {
-  course_id: string; title: string; instructions: string; file_path: string | null; due_at: string | null; is_required: boolean;
-  course: { title: string; instructor_id: string | null }; submissions: Submission[];
+  course_id: string; title: string; instructions: string; file_path: string | null; due_at: string | null; is_required: boolean; kind: string;
+  course: { title: string; instructor_id: string | null; grading: object | null }; submissions: Submission[];
 };
 const order = { sent: 0, redo: 1, accepted: 2 };
 const states = { sent: "À corriger", redo: "À refaire par l'étudiant", accepted: "Accepté" };
@@ -20,7 +20,7 @@ const states = { sent: "À corriger", redo: "À refaire par l'étudiant", accept
 /** Un devoir : la consigne, puis le travail reçu, à corriger en premier. */
 export async function HomeworkScreen({ db, base, owner, id }: Editor & { id: string }) {
   const { data } = await db.from("assignments")
-    .select("course_id, title, instructions, file_path, due_at, is_required, course:courses(title, instructor_id), submissions(id, user_id, body, file_path, file_name, submitted_at, status, grade, feedback)")
+    .select("course_id, title, instructions, file_path, due_at, is_required, kind, course:courses(title, instructor_id, grading), submissions(id, user_id, body, file_path, file_name, submitted_at, status, grade, feedback)")
     .eq("id", id).maybeSingle().overrideTypes<Row, { merge: false }>();
   if (!data || (owner && data.course.instructor_id !== owner)) notFound();
 
@@ -34,7 +34,7 @@ export async function HomeworkScreen({ db, base, owner, id }: Editor & { id: str
     <div className="space">
       <Link href={`${base}/formations/${data.course_id}`} className="link mb-6 inline-flex min-h-11 items-center gap-2"><ArrowLeft aria-hidden className="size-5" />{data.course.title}</Link>
       <Heading>{data.title}</Heading>
-      <AssignmentForm id={id} title={data.title} instructions={data.instructions} file={data.file_path ?? ""} due={data.due_at} required={data.is_required} back={`${base}/formations/${data.course_id}`} received={list.length} />
+      <AssignmentForm id={id} title={data.title} instructions={data.instructions} file={data.file_path ?? ""} due={data.due_at} required={data.is_required} kind={data.kind} graded={data.course.grading !== null} back={`${base}/formations/${data.course_id}`} received={list.length} />
 
       <span aria-hidden className="mark mt-16" />
       <h2 className="mt-8 mb-6 text-4xl">Travail reçu</h2>
