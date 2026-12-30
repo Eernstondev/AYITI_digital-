@@ -1,11 +1,12 @@
 import type { Messages } from "@/lib/i18n";
 import { CopyText } from "./copy-text";
 
-const bold = (text: string) => text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+const bold = (text: string) => text.split(/(\*\*.+?\*\*|`[^`\n]+`)/g).map((part, i) =>
+  i % 2 === 0 ? part : part[0] === "`" ? <code key={i} className="font-mono text-[0.88em]">{part.slice(1, -1)}</code> : <strong key={i}>{part.slice(2, -2)}</strong>);
 
 /** Texte d'une leçon. Une ligne vide sépare les blocs, et le début d'un bloc dit ce qu'il est :
  * « # » un titre, « - » une liste, « > » un texte à copier, « ! » à retenir, « ? » une question avec « = » devant sa réponse.
- * Entre deux lignes « ``` », du code : espaces et lignes vides gardés. */
+ * Entre deux lignes « ``` », du code : espaces et lignes vides gardés. Dans une phrase, `mot` pour un bout de code. */
 export function LessonText({ text, t }: { text: string; t: Messages["player"] }) {
   const blocks = text.split(/(^```$[\s\S]*?^```$)/m).flatMap((part) => (part.startsWith("```") ? part : part.split(/\n\s*\n/)));
   return blocks.map((raw) => raw.trim()).filter(Boolean).map((block, i) => {
