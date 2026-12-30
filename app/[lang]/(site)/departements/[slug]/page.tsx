@@ -43,7 +43,6 @@ export default async function DepartmentPage({ params }: Props) {
           <span aria-hidden className="mark" />
           <h2 className="mt-8 mb-8 text-2xl sm:text-3xl">{t.courses}</h2>
           <CourseList courses={courses} lang={lang} m={m} />
-          <p className="mt-8 text-sm text-body">{m.demo.banner}</p>
         </section>
       </div>
       <RedBar href={`/${lang}/departements/${next.slug}`} label={t.next} text={next.name} />

@@ -35,7 +35,6 @@ export default async function CatalogPage({ params, searchParams }: PageProps<"/
           ))}
         </nav>
       )}
-      <p className="mt-10 text-sm text-body">{m.demo.banner}</p>
     </div>
     </>
   );
