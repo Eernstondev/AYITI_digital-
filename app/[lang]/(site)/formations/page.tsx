@@ -21,7 +21,8 @@ export default async function CatalogPage({ params, searchParams }: PageProps<"/
     <h1 className="wrap title pt-10 sm:pt-20">{t.title}</h1>
     <CatalogFilters filters={filters} t={t} example={m.home.examples[0]} categories={categories.map((c) => [c.slug, c.name[lang] ?? c.name.fr])} levels={m.levels} languages={m.languages} />
     <div className="inset pb-20 sm:pb-28">
-      <p role="status" className="mt-12 mb-8 font-serif text-xl text-body sm:mt-16">{total} {total > 1 ? t.results : t.result}</p>
+      <p className="mt-12 font-serif text-xl sm:mt-16"><Link href={`/${lang}/parcours`} className="link">{m.paths.link}</Link></p>
+      <p role="status" className="mt-6 mb-8 font-serif text-xl text-body">{total} {total > 1 ? t.results : t.result}</p>
       {total === 0 ? (
         <p className="letter">{t.empty} <Link href={`/${lang}/formations`} className="link">{t.clear}</Link></p>
       ) : (

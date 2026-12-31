@@ -5,7 +5,7 @@ import { LangSwitch } from "./lang-switch";
 
 export function Footer({ lang, m }: { lang: Lang; m: Messages }) {
   const linkClass = "inline-flex min-h-11 items-center transition-colors hover:text-brand active:text-brand";
-  const pages = [["formations", m.nav.courses], ["departements", m.nav.departments], ["a-propos", m.nav.about], ["contact", m.nav.contact], ["conditions", m.footer.terms], ["confidentialite", m.footer.privacy]];
+  const pages = [["formations", m.nav.courses], ["parcours", m.paths.nav], ["departements", m.nav.departments], ["a-propos", m.nav.about], ["contact", m.nav.contact], ["conditions", m.footer.terms], ["confidentialite", m.footer.privacy]];
   return (
     <footer className="text-[15px] text-body">
       <div className="wrap flex flex-col gap-4 pt-10 pb-10 lg:gap-2">
