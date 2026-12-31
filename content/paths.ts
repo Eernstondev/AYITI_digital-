@@ -42,7 +42,7 @@ export const paths: { id: string; courses: string[]; text: Record<Lang, Text> }[
   },
   {
     id: "emploi",
-    courses: ["techniques-de-communication", "redaction-professionnelle", "preparation-entretiens-embauche", "prise-de-parole-en-public"],
+    courses: ["techniques-de-communication", "redaction-professionnelle", "preparation-entretiens-embauche", "prise-de-parole-en-public", "anglais-pour-le-travail-debutant"],
     text: {
       fr: { title: "Trouver un emploi et y grandir", text: "Bien parler, bien écrire, et arriver prêt à l’entretien." },
       ht: { title: "Jwenn yon travay epi grandi ladan l", text: "Pale byen, ekri byen, epi rive tou pare nan entèvyou a." },
