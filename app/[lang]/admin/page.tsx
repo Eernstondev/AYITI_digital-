@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SalesBars } from "@/components/admin/sales-bars";
 import { Greeting } from "@/components/home/greeting";
-import { formatDate, requireStaff } from "@/lib/admin";
+import { formatDate, requireStaff, withoutVideo } from "@/lib/admin";
 import { formatPrice } from "@/lib/format";
 import { getLang } from "@/lib/i18n";
 import { getProfile } from "@/lib/learning";
@@ -16,24 +16,27 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
 export default async function AdminHome({ params }: PageProps<"/[lang]/admin">) {
   const base = `/${await getLang(params)}/admin`;
   const db = await requireStaff();
-  const [{ data, error }, profile, messages, submitted, homework, requests] = await Promise.all([
+  const [{ data, error }, profile, messages, submitted, homework, requests, online] = await Promise.all([
     db.rpc("admin_overview"),
     getProfile(),
     db.from("contact_messages").select("id", { count: "exact", head: true }).is("handled_at", null),
     db.from("courses").select("id, title").not("submitted_at", "is", null).eq("is_published", false),
     db.from("submissions").select("id", { count: "exact", head: true }).eq("status", "sent"),
     db.from("department_requests").select("id", { count: "exact", head: true }).is("handled_at", null),
+    db.from("courses").select("id, modules(lessons(content:lesson_contents(video_path)))").eq("is_published", true).overrideTypes<{ id: string; modules: Parameters<typeof withoutVideo>[0] }[], { merge: false }>(),
   ]);
   if (error) throw new Error(error.message);
   const { sales, ...o } = data as Overview;
   const unread = messages.count ?? 0;
   const received = homework.count ?? 0;
+  const silent = (online.data ?? []).filter((course) => course.modules.length > 0 && withoutVideo(course.modules) > 0).length;
   const joining = requests.count ?? 0;
   const todo = [
     joining > 0 && { href: "/demandes", strong: plural(joining, "demande", "demandes"), text: "pour rejoindre un département." },
     received > 0 && { href: "/devoirs", strong: plural(received, "devoir", "devoirs"), text: "à corriger." },
     unread > 0 && { href: "/messages", strong: plural(unread, "message", "messages"), text: "à traiter." },
     ...(submitted.data ?? []).map((course) => ({ href: `/formations/${course.id}`, strong: course.title, text: "attend votre accord pour être publiée." })),
+    silent > 0 && { href: "/formations", strong: plural(silent, "formation en ligne", "formations en ligne"), text: "avec des modules sans vidéo." },
     o.waiting > 0 && { href: "/paiements", strong: plural(o.waiting, "paiement", "paiements"), text: "à vérifier." },
     o.empty > 0 && { href: "/formations", strong: plural(o.empty, "formation publiée", "formations publiées"), text: "sans leçon, donc pas encore en vente." },
     o.drafts > 0 && { href: "/formations?vue=brouillons", strong: plural(o.drafts, "brouillon", "brouillons"), text: "à finir ou à publier." },

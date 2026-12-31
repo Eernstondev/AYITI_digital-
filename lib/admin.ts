@@ -47,3 +47,6 @@ export async function requireEditor(lang: string, area: "admin" | "formateur"): 
 const sizes = { day: { dateStyle: "medium" }, long: { dateStyle: "long" } } as const;
 export const providers = { moncash: "MonCash", natcash: "NatCash", card: "Carte", bank_transfer: "Virement" };
 export const formatDate = (date: string, size: keyof typeof sizes = "day") => new Date(date).toLocaleDateString("fr-FR", { ...sizes[size], timeZone: "America/Port-au-Prince" });
+
+/** Modules sans aucune vidéo, dans une formation qui a déjà des leçons. */
+export const withoutVideo = (modules: { lessons: { content: { video_path: string | null } | null }[] }[]) => modules.filter((m) => m.lessons.length > 0 && m.lessons.every((l) => !l.content?.video_path)).length;
