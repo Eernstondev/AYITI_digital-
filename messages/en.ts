@@ -5,7 +5,7 @@ export const en: Messages = {
   levels: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" },
   languages: { fr: "French", ht: "Haitian Creole", en: "English" },
   home: {
-    start: "I want to learn", examples: ["Python", "design", "Kreyòl"], text: "Courses in French and Creole that you can follow on your phone, at your own pace.", founder: "Founder",
+    start: "I want to learn", examples: ["business", "Python", "marketing", "communication"], text: "Courses in French and Creole that you can follow on your phone, at your own pace.", founder: "Founder",
     morning: "Good morning,", evening: "Hello,",
     letter: [
       "Almost everyone has a phone in their hand. Ayiti Digital grew from that idea: the same phone can teach you a trade, a language or computing, without leaving your town or your job.",

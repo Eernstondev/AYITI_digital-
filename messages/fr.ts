@@ -3,7 +3,7 @@ export const fr = {
   levels: { beginner: "Débutant", intermediate: "Intermédiaire", advanced: "Avancé" },
   languages: { fr: "Français", ht: "Créole haïtien", en: "Anglais" },
   home: {
-    start: "Je veux apprendre", examples: ["l’anglais", "Python", "le design", "la gestion"], text: "Des formations en français et en créole, à suivre depuis votre téléphone, à votre rythme.", founder: "Fondateur",
+    start: "Je veux apprendre", examples: ["la gestion", "Python", "le marketing", "l’informatique"], text: "Des formations en français et en créole, à suivre depuis votre téléphone, à votre rythme.", founder: "Fondateur",
     morning: "Bonjour,", evening: "Bonsoir,",
     letter: [
       "Presque tout le monde a un téléphone dans la main. Ayiti Digital est né de cette idée : ce téléphone peut aussi servir à apprendre un métier, une langue ou l’informatique, sans quitter sa ville ni son travail.",

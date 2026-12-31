@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { searchWords } from "@/content/search-words";
 import { getVisitor } from "./supabase/visitor";
 import type { Category, Course, CourseLanguage, Filters, Level } from "./types";
 
@@ -62,17 +63,21 @@ const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g
 const ARTICLES = new Set(["l", "d", "le", "la", "les", "un", "une", "des", "du", "de", "the", "a"]);
 
 export async function findCourses(f: Filters) {
-  const words = plain(f.q).split(/[\s'’]+/).filter((w) => w && !ARTICLES.has(w));
+  const words = plain(f.q).split(/[\s'’,.?!-]+/).filter((w) => w && !ARTICLES.has(w));
+  // Un mot court doit être entier : « ia » ne trouve pas « commercial ».
+  const has = (text: string, word: string) => (word.length > 3 ? text.includes(word) : text.split(/[^a-z0-9]+/).includes(word)) || (word in searchWords && text.includes(searchWords[word]));
+  // Un mot du titre compte plus qu'un mot de la description.
+  const inTitle = new Map((await getAllCourses()).map((c) => [c.id, words.filter((w) => has(plain(c.title), w)).length]));
   const priceOk = (c: Course) =>
     !f.price || (f.price === "free" ? c.price === 0 : f.price === "paid" ? c.price > 0 : c.price <= Number(f.price));
   const found = (await getAllCourses())
     .filter((c) => {
-      const text = plain(`${c.title} ${c.summary}`);
-      return words.every((w) => text.includes(w)) && (!f.category || c.category === f.category)
+      const text = plain([c.title, c.summary, c.description, ...c.skills].join(" "));
+      return words.every((w) => has(text, w)) && (!f.category || c.category === f.category)
         && (!f.level || c.level === f.level) && (!f.language || c.language === f.language) && priceOk(c);
     })
     .sort((a, b) =>
-      (f.sort === "recent" ? 0 : Number(b.ready) - Number(a.ready) || Number(b.popular) - Number(a.popular)) || b.publishedAt.localeCompare(a.publishedAt));
+      (f.sort === "recent" ? 0 : Number(b.ready) - Number(a.ready) || inTitle.get(b.id)! - inTitle.get(a.id)! || Number(b.popular) - Number(a.popular)) || b.publishedAt.localeCompare(a.publishedAt));
   const pages = Math.max(1, Math.ceil(found.length / PAGE_SIZE));
   const page = Math.min(f.page, pages);
   return { courses: found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), total: found.length, page, pages };

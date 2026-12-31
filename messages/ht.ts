@@ -5,7 +5,7 @@ export const ht: Messages = {
   levels: { beginner: "Debitan", intermediate: "Entèmedyè", advanced: "Avanse" },
   languages: { fr: "Franse", ht: "Kreyòl ayisyen", en: "Anglè" },
   home: {
-    start: "Mwen vle aprann", examples: ["Python", "kreyòl", "design"], text: "Fòmasyon an franse ak an kreyòl. Ou swiv yo sou telefòn ou, nan ritm ou.", founder: "Fondatè",
+    start: "Mwen vle aprann", examples: ["jesyon", "Python", "maketing", "biznis"], text: "Fòmasyon an franse ak an kreyòl. Ou swiv yo sou telefòn ou, nan ritm ou.", founder: "Fondatè",
     morning: "Bonjou,", evening: "Bonswa,",
     letter: [
       "Prèske tout moun gen yon telefòn nan men yo. Se nan lide sa a Ayiti Digital soti: telefòn sa a ka sèvi tou pou aprann yon metye, yon lang oswa enfòmatik, san ou pa kite vil ou ni travay ou.",
