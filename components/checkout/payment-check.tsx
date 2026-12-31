@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { type CheckResult, checkPayment } from "@/lib/actions/payment";
 import type { Messages } from "@/lib/i18n";
-import type { Receipt } from "@/lib/learning";
 
 const TRIES = 8;
 const WAIT = 4000;
 
+type Answer = { status: "paid" | "pending" | "failed" };
+
 /** Interroge le serveur jusqu'à la réponse de MonCash ou NatCash. */
-export function PaymentCheck({ t, slug, onPaid, onFailed }: { t: Messages["checkout"]; slug: string; onPaid: (receipt: Receipt, name: string) => void; onFailed: () => void }) {
+export function PaymentCheck<T extends Answer>({ t, check, onPaid, onFailed }: { t: Messages["checkout"]; check: () => Promise<T>; onPaid: (result: Extract<T, { status: "paid" }>) => void; onFailed: () => void }) {
   const [round, setRound] = useState(0);
   const [waiting, setWaiting] = useState(true);
 
@@ -17,9 +17,9 @@ export function PaymentCheck({ t, slug, onPaid, onFailed }: { t: Messages["check
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
     const ask = async (left: number) => {
-      const result: CheckResult = await checkPayment(slug).catch(() => ({ status: "pending" }));
+      const result = await check().catch((): Answer => ({ status: "pending" }));
       if (stopped) return;
-      if (result.status === "paid") onPaid(result.receipt, result.name);
+      if (result.status === "paid") onPaid(result as Extract<T, { status: "paid" }>);
       else if (result.status === "failed") onFailed();
       else if (left > 1) timer = setTimeout(ask, WAIT, left - 1);
       else setWaiting(false);
@@ -31,7 +31,7 @@ export function PaymentCheck({ t, slug, onPaid, onFailed }: { t: Messages["check
     };
     // Une seule vérification par demande du visiteur.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [round, slug]);
+  }, [round]);
 
   return waiting ? (
     <div role="status">

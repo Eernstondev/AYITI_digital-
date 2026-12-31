@@ -53,14 +53,15 @@ export const legal: Record<Lang, { terms: Legal; privacy: Legal }> = {
     "privacy": {
       "title": "Vos données.",
       "intro": "Ce que nous gardons sur vous, pourquoi, et comment le faire corriger ou effacer.",
-      "updated": "Dernière mise à jour : 29 décembre 2026.",
+      "updated": "Dernière mise à jour : 31 décembre 2026.",
       "sections": [
         [
           "Ce que nous gardons",
           "Votre compte : nom, e-mail, téléphone, pays et langue.",
           "Votre apprentissage : formations, leçons finies, devoirs envoyés, notes d’examen et certificats.",
           "Vos achats : formation, montant, moyen de paiement et numéro de transaction. Nous ne voyons jamais votre code MonCash ou NatCash.",
-          "Vos messages envoyés par la page Contact."
+          "Vos messages envoyés par la page Contact et vos demandes pour rejoindre un département.",
+          "Vos tickets : nom, e-mail, téléphone, paiement et heure d’entrée. À la porte, l’équipe d’accueil voit votre nom et les quatre derniers chiffres de votre numéro."
         ],
         [
           "Pourquoi",
@@ -143,14 +144,15 @@ export const legal: Record<Lang, { terms: Legal; privacy: Legal }> = {
     "privacy": {
       "title": "Done ou yo.",
       "intro": "Sa nou kenbe sou ou, poukisa, ak kijan pou fè korije oswa efase yo.",
-      "updated": "Dènye chanjman : 29 desanm 2026.",
+      "updated": "Dènye chanjman : 31 desanm 2026.",
       "sections": [
         [
           "Sa nou kenbe",
           "Kont ou : non, imèl, telefòn, peyi ak lang.",
           "Aprantisaj ou : fòmasyon, leson ou fini, devwa ou voye, nòt egzamen ak sètifika.",
           "Acha ou yo : fòmasyon, montan, mwayen peman ak nimewo tranzaksyon. Nou pa janm wè kòd MonCash oswa NatCash ou.",
-          "Mesaj ou voye nan paj Kontak la."
+          "Mesaj ou voye nan paj Kontak la.",
+          "Demann ou voye pou antre nan yon depatman, ak tikè ou yo : non, imèl, telefòn, peman ak lè ou antre. Nan pòt la, ekip akèy la wè non w ak kat dènye chif nimewo w."
         ],
         [
           "Poukisa",
@@ -233,14 +235,15 @@ export const legal: Record<Lang, { terms: Legal; privacy: Legal }> = {
     "privacy": {
       "title": "Your data.",
       "intro": "What we keep about you, why, and how to have it corrected or erased.",
-      "updated": "Last updated: 29 December 2026.",
+      "updated": "Last updated: 31 December 2026.",
       "sections": [
         [
           "What we keep",
           "Your account: name, email, phone, country and language.",
           "Your learning: courses, finished lessons, assignments sent, exam scores and certificates.",
           "Your purchases: course, amount, payment method and transaction number. We never see your MonCash or NatCash PIN.",
-          "Messages you send from the Contact page."
+          "Messages you send from the Contact page.",
+          "Your requests to join a department, and your tickets: name, email, phone, payment and entry time. At the door, the welcome team sees your name and the last four digits of your number."
         ],
         [
           "Why",

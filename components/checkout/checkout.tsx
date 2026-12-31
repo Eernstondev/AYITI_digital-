@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { type AccountStep, AccountSteps } from "@/components/auth/account-steps";
 import { openCurtain } from "@/components/motion/curtain";
+import { checkPayment } from "@/lib/actions/payment";
 import type { Lang, Messages } from "@/lib/i18n";
 import type { Receipt } from "@/lib/learning";
 import { JoinCourse } from "./join-course";
@@ -62,7 +63,7 @@ export function Checkout({ t, auth, lang, slug, title, duration, price, free, si
 
           <div className="max-w-[44rem] font-serif text-xl leading-[1.6] sm:text-2xl">
             {step === "check" && (
-              <PaymentCheck t={t} slug={slug} onPaid={(receipt, first) => { setPaid({ receipt, name: first }); go("done"); }} onFailed={() => { setNotice(t.failed); go("pay"); }} />
+              <PaymentCheck t={t} check={() => checkPayment(slug)} onPaid={(result) => { setPaid(result); go("done"); }} onFailed={() => { setNotice(t.failed); go("pay"); }} />
             )}
 
             {step === "join" && <JoinCourse t={t} slug={slug} onDone={() => go("done")} />}
