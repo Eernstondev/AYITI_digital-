@@ -3,9 +3,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageIntro } from "@/components/layout/page-intro";
 import { RedBar } from "@/components/layout/red-bar";
+import { JsonLd } from "@/components/ui/json-ld";
 import { formatDuration, formatPrice } from "@/lib/format";
 import { getAllSlugs, getCourse } from "@/lib/courses";
 import { getLang, getMessages } from "@/lib/i18n";
+import { siteUrl } from "@/lib/site";
 
 export async function generateStaticParams() {
   return (await getAllSlugs()).map((slug) => ({ slug }));
@@ -41,6 +43,12 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/formatio
 
   return (
     <>
+      <JsonLd data={{
+        "@type": "Course", name: course.title, description: course.summary, inLanguage: course.language, url: `${siteUrl}/${lang}/formations/${slug}`,
+        provider: { "@type": "EducationalOrganization", name: "AYITI DIGITAL", url: siteUrl },
+        offers: { "@type": "Offer", price: course.price, priceCurrency: "HTG", category: free ? "Free" : "Paid" },
+        hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: `PT${Math.round(course.hours)}H` },
+      }} />
       <PageIntro title={course.title} text={course.description} />
       <div className="mt-10 sm:mt-14">
         {course.ready

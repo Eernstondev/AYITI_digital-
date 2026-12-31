@@ -4,8 +4,10 @@ import { cache } from "react";
 import { priceLine } from "@/components/events/event-list";
 import { TicketForm } from "@/components/events/ticket-form";
 import { PageIntro } from "@/components/layout/page-intro";
+import { JsonLd } from "@/components/ui/json-ld";
 import { eventDay, eventTime, getEvent } from "@/lib/events";
 import { getLang, getMessages } from "@/lib/i18n";
+import { siteUrl } from "@/lib/site";
 
 type Props = PageProps<"/[lang]/evenements/[slug]">;
 const load = cache(async (slug: string) => (await getEvent(slug)) ?? notFound());
@@ -29,6 +31,11 @@ export default async function EventPage({ params, searchParams }: Props) {
 
   return (
     <>
+      <JsonLd data={{
+        "@type": "Event", name: event.title, description: event.description || event.title, startDate: event.starts_at, ...(event.ends_at && { endDate: event.ends_at }), url: `${siteUrl}/${lang}/evenements/${event.slug}`,
+        eventStatus: `https://schema.org/${event.cancelled ? "EventCancelled" : "EventScheduled"}`, location: { "@type": "Place", name: event.place || "Haïti", address: event.place || "Haïti" }, organizer: { "@type": "Organization", name: "AYITI DIGITAL", url: siteUrl },
+        offers: event.types.map((type) => ({ "@type": "Offer", name: type.name, price: type.price, priceCurrency: "HTG", availability: `https://schema.org/${type.left > 0 && event.open ? "InStock" : "SoldOut"}`, url: `${siteUrl}/${lang}/evenements/${event.slug}` })),
+      }} />
       <PageIntro title={event.title} />
       <div className="inset pt-8 pb-14 sm:pt-10 sm:pb-20">
         <p className="text-lg font-medium text-brand">{t[event.kind]}</p>

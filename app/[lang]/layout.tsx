@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { Curtain } from "@/components/motion/curtain";
 import { getLang, langs } from "@/lib/i18n";
+import { siteUrl } from "@/lib/site";
 import "../globals.css";
 
 export const metadata: Metadata = {
   title: { default: "AYITI DIGITAL", template: "%s | AYITI DIGITAL" },
   description: "Ansanm pou yon Ayiti dijital.",
+  metadataBase: new URL(siteUrl),
+  openGraph: { siteName: "AYITI DIGITAL", type: "website" },
 };
 export const viewport: Viewport = { themeColor: "#000000" };
 
