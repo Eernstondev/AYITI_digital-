@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CourseList } from "@/components/courses/course-list";
+import { JoinForm } from "@/components/departments/join-form";
+import { EventList } from "@/components/events/event-list";
 import { PageIntro } from "@/components/layout/page-intro";
 import { RedBar } from "@/components/layout/red-bar";
-import { getAllCourses } from "@/lib/courses";
 import { departments } from "@/lib/departments";
+import { fill, getEvents } from "@/lib/events";
 import { getLang, getMessages } from "@/lib/i18n";
 
 type Props = PageProps<"/[lang]/departements/[slug]">;
@@ -30,7 +32,7 @@ export default async function DepartmentPage({ params }: Props) {
   const { lang, department, next, m } = await load(params);
   const t = m.departments;
   const item = t.items[department.slug];
-  const courses = (await getAllCourses()).filter((c) => department.categories.includes(c.category)).sort((a, b) => Number(b.ready) - Number(a.ready)).slice(0, 6);
+  const community = department.slug === "community";
 
   return (
     <>
@@ -38,11 +40,21 @@ export default async function DepartmentPage({ params }: Props) {
       <div className="inset pt-10 sm:pt-14">
         <div className="letter flex flex-col gap-[1em]">
           {item.work.map((w) => <p key={w.title}><strong className="font-semibold">{w.title}.</strong> {w.text}</p>)}
+          <p><strong className="font-semibold">{t.who}.</strong> {item.who}</p>
+          {department.slug === "academy" && <p><Link href={`/${lang}/formations`} className="link">{t.courses}</Link></p>}
         </div>
-        <section className="py-16 sm:py-24">
+        {community && (
+          <section className="pt-16 sm:pt-24">
+            <span aria-hidden className="mark" />
+            <h2 className="mt-8 mb-8 text-3xl sm:text-4xl">{m.events.next}</h2>
+            <EventList events={await getEvents()} lang={lang} m={m} />
+          </section>
+        )}
+        <section id="rejoindre" className="max-w-[44rem] py-16 sm:py-24">
           <span aria-hidden className="mark" />
-          <h2 className="mt-8 mb-8 text-2xl sm:text-3xl">{t.courses}</h2>
-          <CourseList courses={courses} lang={lang} m={m} />
+          <h2 className="mt-8 text-3xl sm:text-4xl">{community ? m.join.communityTitle : fill(m.join.title, { name: department.name })}</h2>
+          <p className="letter mt-4 mb-8">{community ? m.join.communityText : m.join.text}</p>
+          <JoinForm department={department.slug} t={m.join} auth={m.auth} phone={m.events.phone} />
         </section>
       </div>
       <RedBar href={`/${lang}/departements/${next.slug}`} label={t.next} text={next.name} />

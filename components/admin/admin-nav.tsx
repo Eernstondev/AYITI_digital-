@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Award, ClipboardList, GraduationCap, House, Mail, Tags, UserCog, Users, Wallet } from "lucide-react";
+import { ArrowUpRight, Award, CalendarDays, ClipboardList, GraduationCap, House, Mail, Tags, UserCog, UserPlus, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/layout/logo";
@@ -13,6 +13,8 @@ const instructorItems = [
 const adminItems = [
   { path: "", label: "Accueil", icon: House },
   { path: "/formations", label: "Formations", icon: GraduationCap },
+  { path: "/communaute", label: "Communauté", icon: CalendarDays },
+  { path: "/demandes", label: "Demandes", icon: UserPlus },
   { path: "/devoirs", label: "Devoirs", icon: ClipboardList },
   { path: "/etudiants", label: "Étudiants", icon: Users },
   { path: "/paiements", label: "Paiements", icon: Wallet },
