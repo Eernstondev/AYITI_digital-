@@ -5,7 +5,7 @@ const bold = (text: string) => text.split(/(\*\*.+?\*\*|`[^`\n]+`)/g).map((part,
   i % 2 === 0 ? part : part[0] === "`" ? <code key={i} className="font-mono text-[0.88em]">{part.slice(1, -1)}</code> : <strong key={i}>{part.slice(2, -2)}</strong>);
 
 /** Texte d'une leçon. Une ligne vide sépare les blocs, et le début d'un bloc dit ce qu'il est :
- * « # » un titre, « - » une liste, « > » un texte à copier, « ! » à retenir, « ? » une question avec « = » devant sa réponse.
+ * « # » un titre, « - » une liste, « > » un texte à copier (« > » peut ouvrir chaque ligne), « ! » à retenir, « ? » une question avec « = » devant sa réponse.
  * Entre deux lignes « ``` », du code : espaces et lignes vides gardés. Dans une phrase, `mot` pour un bout de code. */
 export function LessonText({ text, t }: { text: string; t: Messages["player"] }) {
   const blocks = text.split(/(^```$[\s\S]*?^```$)/m).flatMap((part) => (part.startsWith("```") ? part : part.split(/\n\s*\n/)));
@@ -18,7 +18,8 @@ export function LessonText({ text, t }: { text: string; t: Messages["player"] })
     const rest = block.slice(2);
     if (block.startsWith("# ") && lines.length === 1) return <h2 key={i} className="mt-4 text-2xl sm:text-3xl">{rest}</h2>;
     if (block.startsWith("> ")) {
-      return <div key={i} className="bg-soft p-5 sm:p-6"><p className="whitespace-pre-line">{bold(rest)}</p><CopyText text={rest.replaceAll("**", "")} label={t.copy} done={t.copied} /></div>;
+      const quote = lines.map((l) => l.replace(/^> ?/, "")).join("\n");
+      return <div key={i} className="bg-soft p-5 sm:p-6"><p className="whitespace-pre-line">{bold(quote)}</p><CopyText text={quote.replaceAll("**", "")} label={t.copy} done={t.copied} /></div>;
     }
     if (block.startsWith("! ")) return <p key={i} className="bg-ink p-5 text-white sm:p-6"><strong className="mb-1 block font-sans text-base">{t.keep}</strong>{bold(rest)}</p>;
     const at = lines.findIndex((l) => l.startsWith("= "));
