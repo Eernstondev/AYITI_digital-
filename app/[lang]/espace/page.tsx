@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Greeting } from "@/components/home/greeting";
 import { OpenCourse } from "@/components/motion/open-course";
 import { getLang, getMessages } from "@/lib/i18n";
-import { getLearning, getProfile, type Learning } from "@/lib/learning";
+import { getLearning, getNewAnswers, getProfile, type Learning } from "@/lib/learning";
 
 const isStarted = (item: Learning) => item.done.length < item.total;
 
@@ -11,7 +11,7 @@ export default async function StudentHome({ params }: PageProps<"/[lang]/espace"
   const lang = await getLang(params);
   const m = getMessages(lang);
   const t = m.space;
-  const [all, profile] = await Promise.all([getLearning(), getProfile()]);
+  const [all, profile, answers] = await Promise.all([getLearning(), getProfile(), getNewAnswers()]);
   const count = (text: string, item: Learning) => text.replace("{done}", String(item.done.length)).replace("{total}", String(item.total));
 
   // Une formation sans leçon prête attend dans « Mes formations ».
@@ -40,6 +40,15 @@ export default async function StudentHome({ params }: PageProps<"/[lang]/espace"
           <p className="letter mt-8 text-pretty">
             <OpenCourse href={course!} className="link font-semibold">{main.course.title}</OpenCourse>{`. ${count(t.lessonsDone, main)}.`}
           </p>
+        )}
+        {answers.length > 0 && (
+          <section className="mt-14 sm:mt-20">
+            <span aria-hidden className="mark" />
+            <h2 className="mt-8 mb-4 text-2xl sm:text-3xl">{m.questions.news}</h2>
+            <ul className="letter">
+              {answers.map((a) => <li key={a.lesson_id} className="py-1.5"><Link href={`/${lang}/espace/cours/${a.course_slug}/${a.lesson_id}`} className="link font-semibold">{a.lesson}</Link></li>)}
+            </ul>
+          </section>
         )}
         {others.length > 0 && (
           <section className="mt-14 sm:mt-20">

@@ -2,19 +2,20 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LessonView } from "@/components/student/lesson-view";
+import { Questions } from "@/components/student/questions";
 import { LessonText } from "@/components/ui/lesson-text";
 import { getLang, getMessages } from "@/lib/i18n";
-import { getLearning, getLessonContent } from "@/lib/learning";
+import { getLearning, getLessonContent, getQuestions } from "@/lib/learning";
 
 export default async function LessonPage({ params }: PageProps<"/[lang]/espace/cours/[slug]/[lesson]">) {
   const { slug, lesson: id } = await params;
   const lang = await getLang(params);
-  const t = getMessages(lang).player;
+  const { player: t, questions } = getMessages(lang);
   const back = `/${lang}/espace/cours/${slug}`;
   const item = (await getLearning()).find(({ course }) => course.slug === slug);
   const lessons = item?.course.modules.flatMap((m) => m.lessons).filter((l) => l.ready) ?? [];
   const index = lessons.findIndex((l) => l.id === id);
-  const content = index < 0 ? null : await getLessonContent(id);
+  const [content, asked] = index < 0 ? [null, []] : await Promise.all([getLessonContent(id), getQuestions(id)]);
   if (!item || !content) redirect(back);
 
   const { title } = lessons[index];
@@ -27,6 +28,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/espace/c
       <LessonView t={t} lang={lang} id={id} title={title} video={content.video} pdf={content.pdf} quiz={content.quiz} done={item.done.includes(id)} next={next && `${back}/${next.id}`} back={back}>
         <LessonText text={content.body} t={t} />
       </LessonView>
+      <Questions lesson={id} list={asked} t={questions} />
     </div>
   );
 }

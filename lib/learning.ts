@@ -89,6 +89,24 @@ export async function getLessonContent(id: string) {
   return { body: data.body as string, quiz: data.quiz as Quiz[], video, pdf };
 }
 
+export type Question = { id: string; mine: boolean; question: string; answer: string | null };
+
+/** Questions sous une leçon : celles de l'étudiant, puis celles que le formateur partage. */
+export async function getQuestions(lesson: string): Promise<Question[]> {
+  const session = await getSession();
+  const { data, error } = session ? await session.supabase.rpc("lesson_answers", { p_lesson: lesson }) : { data: null, error: null };
+  if (error) console.error("Questions", error.message);
+  return (data as Question[] | null) ?? [];
+}
+
+/** Réponses du formateur que l'étudiant n'a pas encore vues. */
+export async function getNewAnswers(): Promise<{ lesson_id: string; lesson: string; course_slug: string }[]> {
+  const session = await getSession();
+  const { data, error } = session ? await session.supabase.rpc("new_answers") : { data: null, error: null };
+  if (error) console.error("Réponses", error.message);
+  return data ?? [];
+}
+
 export async function getProfile() {
   const session = await getSession();
   if (!session) return null;

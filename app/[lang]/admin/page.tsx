@@ -16,7 +16,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
 export default async function AdminHome({ params }: PageProps<"/[lang]/admin">) {
   const base = `/${await getLang(params)}/admin`;
   const db = await requireStaff();
-  const [{ data, error }, profile, messages, submitted, homework, requests, online] = await Promise.all([
+  const [{ data, error }, profile, messages, submitted, homework, requests, online, questions] = await Promise.all([
     db.rpc("admin_overview"),
     getProfile(),
     db.from("contact_messages").select("id", { count: "exact", head: true }).is("handled_at", null),
@@ -24,6 +24,7 @@ export default async function AdminHome({ params }: PageProps<"/[lang]/admin">) 
     db.from("submissions").select("id", { count: "exact", head: true }).eq("status", "sent"),
     db.from("department_requests").select("id", { count: "exact", head: true }).is("handled_at", null),
     db.from("courses").select("id, modules(lessons(content:lesson_contents(video_path)))").eq("is_published", true).overrideTypes<{ id: string; modules: Parameters<typeof withoutVideo>[0] }[], { merge: false }>(),
+    db.rpc("waiting_questions"),
   ]);
   if (error) throw new Error(error.message);
   const { sales, ...o } = data as Overview;
@@ -31,7 +32,9 @@ export default async function AdminHome({ params }: PageProps<"/[lang]/admin">) 
   const received = homework.count ?? 0;
   const silent = (online.data ?? []).filter((course) => course.modules.length > 0 && withoutVideo(course.modules) > 0).length;
   const joining = requests.count ?? 0;
+  const asked = Number(questions.data ?? 0);
   const todo = [
+    asked > 0 && { href: "/questions", strong: plural(asked, "question", "questions"), text: "d'étudiants, sans réponse." },
     joining > 0 && { href: "/demandes", strong: plural(joining, "demande", "demandes"), text: "pour rejoindre un département." },
     received > 0 && { href: "/devoirs", strong: plural(received, "devoir", "devoirs"), text: "à corriger." },
     unread > 0 && { href: "/messages", strong: plural(unread, "message", "messages"), text: "à traiter." },

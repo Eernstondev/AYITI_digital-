@@ -15,6 +15,8 @@ async function save(values: { lesson_id: string; completed_at?: string }) {
 
 export async function openLesson(id: string) {
   await save({ lesson_id: String(id) });
+  // Ses réponses sont à l'écran : elles ne sont plus nouvelles.
+  await (await getSession())?.supabase.rpc("see_answers", { p_lesson: String(id) });
 }
 
 /** `answers` : premières réponses au quiz. Elles donnent la note, calculée par la base. */

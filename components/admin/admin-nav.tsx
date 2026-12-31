@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Award, CalendarDays, ClipboardList, GraduationCap, House, Mail, Tags, UserCog, UserPlus, Users, Wallet } from "lucide-react";
+import { ArrowUpRight, Award, CalendarDays, ClipboardList, GraduationCap, House, Mail, MessageCircleQuestion, Tags, UserCog, UserPlus, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/layout/logo";
@@ -9,6 +9,7 @@ import type { Lang } from "@/lib/i18n";
 const instructorItems = [
   { path: "", label: "Mes cours", icon: GraduationCap },
   { path: "/devoirs", label: "Devoirs", icon: ClipboardList },
+  { path: "/questions", label: "Questions", icon: MessageCircleQuestion },
 ];
 const adminItems = [
   { path: "", label: "Accueil", icon: House },
@@ -16,6 +17,7 @@ const adminItems = [
   { path: "/communaute", label: "Communauté", icon: CalendarDays },
   { path: "/demandes", label: "Demandes", icon: UserPlus },
   { path: "/devoirs", label: "Devoirs", icon: ClipboardList },
+  { path: "/questions", label: "Questions", icon: MessageCircleQuestion },
   { path: "/etudiants", label: "Étudiants", icon: Users },
   { path: "/paiements", label: "Paiements", icon: Wallet },
   { path: "/certificats", label: "Certificats", icon: Award },

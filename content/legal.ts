@@ -58,7 +58,7 @@ export const legal: Record<Lang, { terms: Legal; privacy: Legal }> = {
         [
           "Ce que nous gardons",
           "Votre compte : nom, e-mail, téléphone, pays et langue.",
-          "Votre apprentissage : formations, leçons finies, devoirs envoyés, notes d’examen et certificats.",
+          "Votre apprentissage : formations, leçons finies, devoirs envoyés, questions posées, notes d’examen et certificats.",
           "Vos achats : formation, montant, moyen de paiement et numéro de transaction. Nous ne voyons jamais votre code MonCash ou NatCash.",
           "Vos messages envoyés par la page Contact et vos demandes pour rejoindre un département.",
           "Vos tickets : nom, e-mail, téléphone, paiement et heure d’entrée. À la porte, l’équipe d’accueil voit votre nom et les quatre derniers chiffres de votre numéro."
@@ -69,7 +69,7 @@ export const legal: Record<Lang, { terms: Legal; privacy: Legal }> = {
         ],
         [
           "Qui peut les voir",
-          "L’équipe d’AYITI DIGITAL, pour vous aider. Le formateur d’un cours voit votre nom, votre progression, vos devoirs et vos notes dans ce cours, mais pas votre téléphone ni votre e-mail.",
+          "L’équipe d’AYITI DIGITAL, pour vous aider. Le formateur d’un cours voit votre nom, votre progression, vos devoirs, vos questions et vos notes dans ce cours, mais pas votre téléphone ni votre e-mail. Il peut montrer une question et sa réponse aux autres étudiants du cours, sans votre nom.",
           "Toute personne qui a le numéro de votre certificat peut voir votre nom, la formation et la date : c’est ce qui prouve qu’il est vrai."
         ],
         [
@@ -149,7 +149,7 @@ export const legal: Record<Lang, { terms: Legal; privacy: Legal }> = {
         [
           "Sa nou kenbe",
           "Kont ou : non, imèl, telefòn, peyi ak lang.",
-          "Aprantisaj ou : fòmasyon, leson ou fini, devwa ou voye, nòt egzamen ak sètifika.",
+          "Aprantisaj ou : fòmasyon, leson ou fini, devwa ou voye, kesyon ou poze, nòt egzamen ak sètifika.",
           "Acha ou yo : fòmasyon, montan, mwayen peman ak nimewo tranzaksyon. Nou pa janm wè kòd MonCash oswa NatCash ou.",
           "Mesaj ou voye nan paj Kontak la.",
           "Demann ou voye pou antre nan yon depatman, ak tikè ou yo : non, imèl, telefòn, peman ak lè ou antre. Nan pòt la, ekip akèy la wè non w ak kat dènye chif nimewo w."
@@ -160,7 +160,7 @@ export const legal: Record<Lang, { terms: Legal; privacy: Legal }> = {
         ],
         [
           "Kiyès ki ka wè yo",
-          "Ekip AYITI DIGITAL la, pou ede ou. Fòmatè yon kou wè non ou, pwogrè ou, devwa ou ak nòt ou nan kou sa a, men li pa wè telefòn ou ni imèl ou.",
+          "Ekip AYITI DIGITAL la, pou ede ou. Fòmatè yon kou wè non ou, pwogrè ou, devwa ou, kesyon ou ak nòt ou nan kou sa a, men li pa wè telefòn ou ni imèl ou. Li ka montre lòt etidyan nan kou a yon kesyon ak repons li, san non ou.",
           "Nenpòt moun ki gen nimewo sètifika ou ka wè non ou, fòmasyon an ak dat la : se sa ki pwouve li vre."
         ],
         [
@@ -240,7 +240,7 @@ export const legal: Record<Lang, { terms: Legal; privacy: Legal }> = {
         [
           "What we keep",
           "Your account: name, email, phone, country and language.",
-          "Your learning: courses, finished lessons, assignments sent, exam scores and certificates.",
+          "Your learning: courses, finished lessons, assignments sent, questions asked, exam scores and certificates.",
           "Your purchases: course, amount, payment method and transaction number. We never see your MonCash or NatCash PIN.",
           "Messages you send from the Contact page.",
           "Your requests to join a department, and your tickets: name, email, phone, payment and entry time. At the door, the welcome team sees your name and the last four digits of your number."
@@ -251,7 +251,7 @@ export const legal: Record<Lang, { terms: Legal; privacy: Legal }> = {
         ],
         [
           "Who can see it",
-          "The AYITI DIGITAL team, to help you. The instructor of a course sees your name, progress, assignments and scores in that course, but not your phone or email.",
+          "The AYITI DIGITAL team, to help you. The instructor of a course sees your name, progress, assignments, questions and scores in that course, but not your phone or email. They can show a question and its answer to the other students of the course, without your name.",
           "Anyone who has your certificate number can see your name, the course and the date: that is what proves it is real."
         ],
         [
